@@ -3064,3 +3064,140 @@ body:has(.product-lightbox[open]) { overflow: hidden; }
 .purchase-order-summary { padding-top: 18px; border-top: 1px solid #333; }
 .purchase-order-summary small { color: #aaa; line-height: 1.7; display: block; }
 @media(max-width:800px) { body:has(.mobile-purchase:not([hidden])) .toast { bottom: calc(105px + env(safe-area-inset-bottom)); } }
+
+.home-services,
+.home-process {
+  max-width: 1680px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: clamp(44px, 6vw, 88px) var(--space);
+}
+
+.home-services h2,
+.home-process h2,
+#home-request-title {
+  margin-bottom: 24px;
+  font-size: clamp(30px, 4vw, 52px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.home-service-grid,
+.home-process ol {
+  display: grid;
+  gap: 16px;
+}
+
+.home-service-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.home-service-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(18px, 3vw, 36px);
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.home-service-card h3 {
+  font-size: clamp(23px, 3vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.home-service-card p,
+.home-process p,
+#home-request-title + p {
+  color: #bcbeb6;
+  font-size: 1rem;
+}
+
+.home-service-card .home-service-subtitle {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.home-service-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.home-service-stages li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  padding: 8px;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.home-service-stages li > svg:first-child {
+  color: #e39089;
+}
+
+.home-stage-arrow {
+  position: absolute;
+  top: 20px;
+  right: -7px;
+  color: #bcbeb6;
+}
+
+.home-process {
+  padding-top: 12px;
+}
+
+.home-process ol {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.home-process li {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.home-process h3 {
+  margin: 8px 0 4px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.home-step-number {
+  color: #e39089;
+  font-weight: 700;
+}
+
+#home-request-title {
+  margin-bottom: 12px;
+}
+
+#home-request-title + p {
+  max-width: 52ch;
+}
+
+.home-custom[aria-labelledby="home-request-title"] .home-custom-card {
+  background: #191311;
+  border-color: #58332e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .home-service-grid,
+  .home-process ol {
+    grid-template-columns: 1fr;
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 10vw, 58px);
+  }
+}

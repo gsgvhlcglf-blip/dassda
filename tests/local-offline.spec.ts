@@ -20,7 +20,7 @@ test("local launcher supports browser-only editing with Internet requests blocke
   });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Detayda fark yarat",
+    "Karbonfiber uygulama ve üretim",
   );
   await expect(page.locator(".hero img")).toBeVisible();
   await expect

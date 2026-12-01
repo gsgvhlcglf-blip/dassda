@@ -65,12 +65,12 @@ try {
     () =>
       document
         .querySelector(".site-direct-editor")
-        ?.getAttribute("data-edit-key") === "ui:explore",
+        ?.getAttribute("data-edit-key") === "ui:homeExploreMethods",
   );
-  await page.getByLabel("Seçili metni düzenle").fill("Motosikletimi seç");
+  await page.getByLabel("Seçili metni düzenle").fill("Hizmetleri incele");
   await frame()
     .locator(".hero .button")
-    .filter({ hasText: "Motosikletimi seç" })
+    .filter({ hasText: "Hizmetleri incele" })
     .waitFor();
   await frame()
     .locator(".hero-video-canvas")
@@ -107,25 +107,25 @@ try {
     await frame().locator(".home-photo-slot,.home-photo-grid").count(),
     0,
   );
-  assert.equal(await frame().locator(".home-brands .brand-card").count(), 3);
-  await frame().locator("#home-brands-title").click();
+  assert.equal(await frame().locator(".home-service-card").count(), 2);
+  await frame().locator("#home-services-title span").click();
   await page.waitForFunction(
     () =>
       document
         .querySelector(".site-direct-editor")
-        ?.getAttribute("data-edit-key") === "slot:home.brands.title",
+        ?.getAttribute("data-edit-key") === "ui:homeServices",
   );
-  await page.getByLabel("Seçili metni düzenle").fill("Motosiklet markanı seç.");
+  await page.getByLabel("Seçili metni düzenle").fill("Üretim yöntemlerimiz");
   await customer
-    .locator("#home-brands-title")
-    .filter({ hasText: "Motosiklet markanı seç." })
+    .locator("#home-services-title")
+    .filter({ hasText: "Üretim yöntemlerimiz" })
     .waitFor();
   await page.reload();
   await dismissCookies(frame());
-  await frame().locator("#home-brands-title").waitFor();
+  await frame().locator("#home-services-title").waitFor();
   assert.equal(
-    await frame().locator("#home-brands-title").innerText(),
-    "Motosiklet markanı seç.",
+    await frame().locator("#home-services-title").innerText(),
+    "Üretim yöntemlerimiz",
   );
   await customer.screenshot({
     path: "/tmp/home-brand-desktop.png",
@@ -144,9 +144,12 @@ try {
   await customer.locator(".home-custom .button").click();
   await customer.locator(".request-simple-form").waitFor();
   await customer.locator(".header-wordmark").click();
-  await customer.locator(".home-brands .brand-card").first().waitFor();
+  await customer.locator(".home-service-card").first().waitFor();
   await customer.setViewportSize({ width: 1440, height: 1000 });
-  await customer.locator(".hero .button").click();
+  await customer
+    .locator('.site-header a[href="#/motosikletler"]')
+    .first()
+    .click();
   await customer.locator(".brand-card").filter({ hasText: "YAMAHA" }).click();
   await customer.locator(".model-card").filter({ hasText: "MT-25" }).click();
   await customer.getByRole("link", { name: "2022–2026", exact: true }).click();

@@ -148,9 +148,9 @@ const content = [
     id: "home",
     key: "home",
     title: l(
-      "Detayda fark yarat.",
-      "Defined by detail.",
-      "Совершенство в деталях.",
+      "Karbonfiber uygulama ve üretim",
+      "Carbon fibre application and manufacturing",
+      "Нанесение карбона и производство деталей",
     ),
     body: l(
       "Motosikletinin karakterini tamamlayan karbon parçalar. Sade tasarım. Güçlü bir ifade.",

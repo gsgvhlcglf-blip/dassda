@@ -1,7 +1,7 @@
 "use client";
 import { VisualText, useSiteText } from "./visual-text";
 import { CustomCarbonPage } from "./request-pages";
-import { HomeBestsellers } from "./home-bestsellers";
+import { requestLink } from "@/lib/requests";
 import { QuoteRequest } from "./quote-request";
 import { FooterNavigation } from "./footer-navigation";
 import { ProductPrice } from "./product-price";
@@ -63,6 +63,57 @@ import {
   motorcycleRangeFitment,
   yearRangeText,
 } from "@/lib/motorcycle-selection";
+const legacyHomeTitles = {
+  tr: "Detayda fark yarat.",
+  en: "Defined by detail.",
+  ru: "Совершенство в деталях.",
+};
+
+const homeServices = [
+  {
+    title: "homeLamination",
+    subtitle: "homeLaminationSubtitle",
+    description: "homeLaminationDescription",
+    stages: [
+      ["homeExistingPart", "M5 29 26 18l31 10-22 12Z M5 29v5l30 11 22-12v-5"],
+      [
+        "homeCarbonLayer",
+        "M5 32 26 21l31 10-22 12Z M5 20 26 9l31 10-22 12Z M15 20l8 3m-1-7 10 4m-2-8 11 4",
+      ],
+      [
+        "homeFinishedSurface",
+        "M5 26 26 15l31 10-22 12Z M5 26v7l30 11 22-12v-7 M16 25l11 4m-3-8 11 4m-2-8 11 4",
+      ],
+    ],
+  },
+  {
+    title: "homeInfusion",
+    subtitle: "homeInfusionSubtitle",
+    description: "homeInfusionDescription",
+    stages: [
+      [
+        "homeMould",
+        "M5 28 26 16l31 10-22 13Z M5 28v6l30 11 22-13v-6 M15 28l12-7 19 6-12 7Z",
+      ],
+      [
+        "homeResinTransfer",
+        "M5 32 26 21l31 10-22 12Z M12 28l10-11 25 6 3 10 M48 6v9l-7 7 M21 5v8l6 6 M44 12l4 3 4-3",
+      ],
+      [
+        "homeNewPart",
+        "M9 23 28 13l26 8-21 12Z M9 23v5l24 10 21-12v-5 M5 35l29 11 24-13 M24 11V4m-3 3 3-3 3 3",
+      ],
+    ],
+  },
+] as const;
+
+const homeProcess = [
+  ["homeShareRequest", "homeShareRequestDescription"],
+  ["homeDefineQuote", "homeDefineQuoteDescription"],
+  ["homeApprove", "homeApproveDescription"],
+  ["homeDeliver", "homeDeliverDescription"],
+] as const;
+
 function modelSearchText(value: string) {
   return value
     .toLocaleLowerCase("tr")
@@ -822,6 +873,7 @@ export function Storefront({
     );
   };
   const home = c.content.find((r) => r.key === "home");
+  const homeTitle = home?.title[lang];
   return (
     <>
       <a className="skip-link" href="#main">
@@ -900,28 +952,120 @@ export function Storefront({
               <div className="hero-shade" />
               <div className="hero-content">
                 <h1 data-edit-text={home && `content:${home.id}:title`}>
-                  {home?.title[lang] || "Detayda fark yarat."}
+                  {homeTitle && homeTitle !== legacyHomeTitles[lang]
+                    ? homeTitle
+                    : t("homeServiceHero")}
                 </h1>
-                <Link className="button" href={href("/motosikletler")}>
-                  {<VisualText textKey={"ui:" + "explore"} />}
-                  <ArrowUpRight size={16} />
-                </Link>
+                <button
+                  className="button"
+                  type="button"
+                  onClick={() => {
+                    const services = document.getElementById("hizmetler");
+                    services?.focus({ preventScroll: true });
+                    services?.scrollIntoView();
+                  }}
+                >
+                  <VisualText textKey="ui:homeExploreMethods" />
+                </button>
               </div>
             </section>
             <section
-              className="home-brands"
-              aria-labelledby="home-brands-title"
+              className="page-section home-services"
+              id="hizmetler"
+              aria-labelledby="home-services-title"
+              tabIndex={-1}
             >
-              <h2
-                id="home-brands-title"
-                data-visual-text="slot:home.brands.title"
-              >
-                {copy("home.brands.title", t("homeChooseBrand"))}
+              <h2 id="home-services-title">
+                <VisualText textKey="ui:homeServices" />
               </h2>
-              {brandCards(true)}
+              <div className="home-service-grid">
+                {homeServices.map(
+                  ({ title, subtitle, description, stages }) => (
+                    <article className="home-service-card" key={title}>
+                      <h3>
+                        <VisualText textKey={`ui:${title}`} />
+                      </h3>
+                      <p className="home-service-subtitle">
+                        <VisualText textKey={`ui:${subtitle}`} />
+                      </p>
+                      <p>
+                        <VisualText textKey={`ui:${description}`} />
+                      </p>
+                      <ol className="home-service-stages">
+                        {stages.map(([label, drawing], index) => (
+                          <li key={label}>
+                            <svg
+                              aria-hidden="true"
+                              width="64"
+                              height="48"
+                              viewBox="0 0 64 48"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d={drawing} />
+                            </svg>
+                            <VisualText textKey={`ui:${label}`} />
+                            {index < stages.length - 1 && (
+                              <ArrowRight
+                                className="home-stage-arrow"
+                                aria-hidden="true"
+                                size={15}
+                              />
+                            )}
+                          </li>
+                        ))}
+                      </ol>
+                    </article>
+                  ),
+                )}
+              </div>
             </section>
-            <HomeBestsellers catalog={c} lang={lang} />
-            <QuoteRequest home lang={lang} />
+            <section
+              className="page-section home-process"
+              aria-labelledby="home-process-title"
+            >
+              <h2 id="home-process-title">
+                <VisualText textKey="ui:homeProcess" />
+              </h2>
+              <ol>
+                {homeProcess.map(([title, description], index) => (
+                  <li key={title}>
+                    <span className="home-step-number" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    <h3>
+                      <VisualText textKey={`ui:${title}`} />
+                    </h3>
+                    <p>
+                      <VisualText textKey={`ui:${description}`} />
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+            <section
+              className="home-custom"
+              aria-labelledby="home-request-title"
+            >
+              <div className="home-custom-card">
+                <div>
+                  <h2 id="home-request-title">
+                    <VisualText textKey="ui:homeProductionTitle" />
+                  </h2>
+                  <p>
+                    <VisualText textKey="ui:homeProductionIntro" />
+                  </p>
+                </div>
+                <div className="home-custom-action">
+                  <Link className="button" href={requestLink("custom")}>
+                    <VisualText textKey="ui:homeCustomAction" />
+                  </Link>
+                </div>
+              </div>
+            </section>
           </>
         ) : s[0] === "motosikletler" ? (
           renderMotorcycles()

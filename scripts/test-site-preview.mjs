@@ -29,7 +29,7 @@ try {
   await dismissCookies(frame());
   assert.match(
     await frame().locator(".hero h1").innerText(),
-    /Detayda fark yarat/,
+    /Karbonfiber uygulama ve üretim/,
   );
   assert.ok(
     await page
@@ -44,6 +44,38 @@ try {
     path: "/tmp/site-preview-desktop.png",
     fullPage: true,
   });
+  assert.deepEqual(
+    await frame()
+      .locator("#main > section")
+      .evaluateAll((sections) =>
+        sections.map((section) => section.querySelector("h1, h2")?.textContent),
+      ),
+    [
+      "Karbonfiber uygulama ve üretim",
+      "Ne sunuyoruz?",
+      "Nasıl ilerliyoruz?",
+      "İstediğin parçayı üretelim",
+    ],
+  );
+  const cards = frame().locator(".home-service-card");
+  assert.equal(await cards.count(), 2);
+  const desktop = await cards.evaluateAll((items) =>
+    items.map((item) => item.getBoundingClientRect().toJSON()),
+  );
+  assert.equal(desktop[0].width, desktop[1].width);
+  assert.equal(desktop[0].top, desktop[1].top);
+  assert.equal(await frame().locator(".home-process ol > li").count(), 4);
+  await frame().getByRole("button", { name: "Yöntemleri keşfet" }).click();
+  assert.ok(
+    await frame()
+      .locator("#hizmetler")
+      .evaluate((section) => document.activeElement === section),
+  );
+  await frame()
+    .locator(".home-custom")
+    .getByRole("link", { name: "Talep oluştur" })
+    .click();
+  await frame().locator("#talep-formu form").waitFor();
   console.log("PASS: visual-first homepage uses actual storefront.");
   const cases = {
     brands: ".brand-card",
@@ -105,6 +137,12 @@ try {
       .evaluate((el) => el.scrollWidth),
     390,
   );
+  const mobile = await cards.evaluateAll((items) =>
+    items.map((item) => item.getBoundingClientRect().toJSON()),
+  );
+  assert.equal(mobile[0].width, mobile[1].width);
+  assert.equal(mobile[0].left, mobile[1].left);
+  assert.ok(mobile[0].bottom < mobile[1].top);
   await page.screenshot({
     path: "/tmp/site-preview-mobile.png",
     fullPage: true,
