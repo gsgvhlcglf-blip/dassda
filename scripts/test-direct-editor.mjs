@@ -147,7 +147,7 @@ try {
   await customer.locator(".home-service-card").first().waitFor();
   await customer.setViewportSize({ width: 1440, height: 1000 });
   await customer
-    .locator('.site-header a[href="#/motosikletler"]')
+    .locator('.site-header a[href="/motosikletler"]')
     .first()
     .click();
   await customer.locator(".brand-card").filter({ hasText: "YAMAHA" }).click();
