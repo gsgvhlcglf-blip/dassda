@@ -368,16 +368,13 @@ function App() {
   }, [route]);
   function navigate(url: string, push = true) {
     const next = new URL(url, "https://kuzmin.preview");
-    if (
-      config.standalone &&
-      push &&
-      location.hash !== "#" + next.pathname + next.search
-    )
-      history.pushState(
-        null,
-        "",
-        location.pathname + location.search + "#" + next.pathname + next.search,
-      );
+    const routeHash = "#" + next.pathname + next.search;
+    if (config.standalone && push && location.hash !== routeHash) {
+      // HTMLPreview inserts a <base> pointing to GitHub's raw file origin.
+      const address = new URL(location.href);
+      address.hash = routeHash;
+      history.pushState(null, "", address.href);
+    }
     const requested = next.searchParams.get("lang");
     setLanguage(resolveStoreLanguage(requested));
     setRoute(next);

@@ -15,7 +15,7 @@ try {
     errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   if (process.env.TEST_PROVIDER) {
-    const loader = `<html><body><script>(async()=>{const html=await(await fetch(location.search.slice(1))).text();const doc=new DOMParser().parseFromString(html,'text/html');const scripts=[...doc.scripts].map(s=>s.textContent);doc.querySelectorAll('script').forEach(s=>s.remove());document.open();document.write(doc.documentElement.outerHTML);document.close();for(const text of scripts){const script=document.createElement('script');script.textContent=text;document.body.appendChild(script);}})()</script></body></html>`;
+    const loader = `<html><body><script>(async()=>{const html=await(await fetch(location.search.slice(1))).text();const doc=new DOMParser().parseFromString(html,'text/html');const source=new URL(location.search.slice(1));if(source.pathname.endsWith('/store.html')){const base=doc.createElement('base');base.href=source.href;doc.head.prepend(base);}const scripts=[...doc.scripts].map(s=>s.textContent);doc.querySelectorAll('script').forEach(s=>s.remove());document.open();document.write(doc.documentElement.outerHTML);document.close();for(const text of scripts){const script=document.createElement('script');script.textContent=text;document.body.appendChild(script);}})()</script></body></html>`;
     await context.route("https://htmlpreview.github.io/**", (route) =>
       route.fulfill({ contentType: "text/html", body: loader }),
     );
