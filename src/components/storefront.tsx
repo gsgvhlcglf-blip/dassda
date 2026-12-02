@@ -2,6 +2,7 @@
 import { VisualText, useSiteText } from "./visual-text";
 import { CustomCarbonPage } from "./request-pages";
 import { QuoteRequest } from "./quote-request";
+import { MethodQuiz } from "./method-quiz";
 import { FooterNavigation } from "./footer-navigation";
 import { ProductPrice } from "./product-price";
 import {
@@ -987,6 +988,7 @@ export function Storefront({
                     )}
                   </div>
                 </section>
+                <MethodQuiz />
               </div>
             </section>
             <QuoteRequest home lang={lang} />

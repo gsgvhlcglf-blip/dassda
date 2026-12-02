@@ -59,7 +59,11 @@ try {
   const studio = frame().locator("#main > .hero + .home-studio");
   assert.deepEqual(
     await studio.getByRole("heading", { level: 2 }).allTextContents(),
-    ["Parçana özel karbonfiber", "Parçan için iki seçenek"],
+    [
+      "Parçana özel karbonfiber",
+      "Parçan için iki seçenek",
+      "Sen hangisini seçmelisin?",
+    ],
   );
   assert.ok(
     await studio.evaluate(
@@ -113,6 +117,44 @@ try {
       .locator("#hizmetler")
       .evaluate((section) => document.activeElement === section);
   assert.ok(await methodsHasFocus());
+  const quiz = studio.locator(".home-studio-methods + .home-method-quiz");
+  const answer = (name, value) =>
+    quiz.locator(`input[type="radio"][name="${name}"][value="${value}"]`);
+  const recommend = quiz.getByRole("button", {
+    name: "Tavsiyeyi gör",
+    exact: true,
+  });
+  const result = quiz.locator(".method-quiz-result");
+  const resultHeading = (name) =>
+    result.getByRole("heading", { name, exact: true });
+  assert.equal(await answer("flex", "no").isVisible(), false);
+  assert.equal(await answer("reference", "yes").isVisible(), false);
+  await recommend.click();
+  assert.equal(await result.isVisible(), false);
+
+  await answer("load", "no").check();
+  await answer("heat", "no").check();
+  await answer("purpose", "appearance").check();
+  await answer("target", "existing").check();
+  await answer("flex", "no").waitFor();
+  assert.equal(await answer("reference", "yes").isVisible(), false);
+  await recommend.click();
+  assert.equal(await result.isVisible(), false);
+  await answer("flex", "no").check();
+  await recommend.click();
+  await resultHeading("Laminasyon").waitFor();
+
+  await answer("target", "new").check();
+  await answer("reference", "no").waitFor();
+  assert.equal(await answer("flex", "no").isVisible(), false);
+  assert.equal(await result.isVisible(), false);
+  await answer("reference", "no").check();
+  await recommend.click();
+  await resultHeading("Vakum infüzyon").waitFor();
+
+  await answer("heat", "unsure").check();
+  await recommend.click();
+  await resultHeading("Önce teknik değerlendirme").waitFor();
   const request = frame().locator(
     "#main > .home-studio + .home-custom.quote-request",
   );
