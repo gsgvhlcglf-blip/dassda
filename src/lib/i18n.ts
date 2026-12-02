@@ -82,6 +82,21 @@ const messages = {
     "Close-up of a carbon fibre surface",
     "Карбоновая поверхность крупным планом",
   ],
+  homeStudioVideo: [
+    "Özel üretim videosu",
+    "Custom production video",
+    "Видео об изготовлении на заказ",
+  ],
+  homeStudioVideoPlay: [
+    "Özel üretim videosunu oynat",
+    "Play custom production video",
+    "Воспроизвести видео об изготовлении на заказ",
+  ],
+  homeStudioVideoPause: [
+    "Özel üretim videosunu duraklat",
+    "Pause custom production video",
+    "Приостановить видео об изготовлении на заказ",
+  ],
   homeServices: [
     "Parçan için iki seçenek",
     "Two options for your part",

@@ -5,6 +5,20 @@ import { defaultPhotography, type Photography } from "@/lib/photography";
 import { HeroVideoSettings } from "./hero-video-settings";
 import type { HeroVideoAsset } from "@/lib/hero-video";
 import { SiteTextsEditor } from "./site-texts-editor";
+
+const videoSettings = [
+  {
+    field: "heroVideo",
+    title: "Ana sayfa banner videosu",
+    uploadLabel: "Banner videosu yükle",
+  },
+  {
+    field: "studioVideo",
+    title: "Parçana özel karbonfiber videosu",
+    uploadLabel: "Özel üretim videosu yükle",
+  },
+] as const;
+type VideoField = (typeof videoSettings)[number]["field"];
 export function SiteStudio({
   mode,
   role,
@@ -16,7 +30,7 @@ export function SiteStudio({
 }) {
   const [data, setData] = useState<Workspace | null>(null),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
+    [busy, setBusy] = useState<"workspace" | VideoField | null>(null),
     [photo, setPhoto] = useState<Photography>(defaultPhotography),
     frame = useRef<HTMLIFrameElement>(null);
   async function load() {
@@ -43,7 +57,7 @@ export function SiteStudio({
       )
     )
       return;
-    setBusy(true);
+    setBusy("workspace");
     setError("");
     try {
       const r = await fetch("/api/admin/studio", {
@@ -63,7 +77,7 @@ export function SiteStudio({
     } catch (error) {
       setError(error instanceof Error ? error.message : "Kaydedilemedi.");
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
   const update = (next: Photography) => {
@@ -77,7 +91,7 @@ export function SiteStudio({
         location.origin,
       );
   };
-  async function saveHeroVideo(heroVideo: HeroVideoAsset | null) {
+  async function saveVideo(field: VideoField, video: HeroVideoAsset | null) {
     if (!data) return;
     const response = await fetch("/api/admin/studio", {
       method: "POST",
@@ -85,7 +99,7 @@ export function SiteStudio({
       body: JSON.stringify({
         action: "design",
         expectedRevision: data.revision,
-        design: { ...data.snapshot.design, heroVideo },
+        design: { ...data.snapshot.design, [field]: video },
       }),
     });
     const body = await response.json();
@@ -185,7 +199,7 @@ export function SiteStudio({
               {role === "admin" && (
                 <button
                   className="button"
-                  disabled={busy}
+                  disabled={busy !== null}
                   onClick={() => void action("publish")}
                 >
                   {busy ? "İşleniyor…" : "Taslağı yayınla"}
@@ -217,7 +231,7 @@ export function SiteStudio({
                 {role === "admin" && version.id !== data.published_id && (
                   <button
                     className="button outline"
-                    disabled={busy}
+                    disabled={busy !== null}
                     onClick={() => void action("restore", version.id)}
                   >
                     Bu sürüme dön
@@ -229,10 +243,18 @@ export function SiteStudio({
         </>
       ) : (
         <>
-          <HeroVideoSettings
-            value={data.snapshot.design.heroVideo}
-            onSave={saveHeroVideo}
-          />
+          {videoSettings.map(({ field, title, uploadLabel }) => (
+            <HeroVideoSettings
+              key={field}
+              title={title}
+              uploadLabel={uploadLabel}
+              value={data.snapshot.design[field]}
+              busy={busy === field}
+              disabled={busy !== null}
+              onBusyChange={(saving) => setBusy(saving ? field : null)}
+              onSave={(video) => saveVideo(field, video)}
+            />
+          ))}
           <section className="analytics-card">
             <h2>Tek koleksiyon, ortak fotoğraf dili.</h2>
             <p>
@@ -307,7 +329,7 @@ export function SiteStudio({
             </div>
             <button
               className="button"
-              disabled={busy}
+              disabled={busy !== null}
               onClick={() => void action("design")}
             >
               Fotoğraf düzenini taslağa kaydet

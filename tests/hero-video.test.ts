@@ -50,3 +50,40 @@ test("banner video validation rejects forged types and retains safe media refere
     );
   assert(!("heroVideo" in validateDesign({ ...design, heroVideo: null })));
 });
+
+test("studio and banner videos survive design validation independently", () => {
+  const heroVideo = {
+    src: "idb:" + crypto.randomUUID(),
+    name: "Banner.webm",
+    mime: "video/webm",
+    size: 30,
+  };
+  const studioVideo = {
+    src: "/api/upload-video?file=" + crypto.randomUUID() + ".mp4",
+    name: "Özel üretim.mp4",
+    mime: "video/mp4",
+    size: 42,
+  };
+  const design = { texts: {}, images: {}, heroVideo };
+  assert.equal(validateDesign(design).studioVideo, undefined);
+  assert.deepEqual(
+    validateDesign({ ...design, studioVideo }).studioVideo,
+    studioVideo,
+  );
+  assert.deepEqual(
+    validateDesign({ ...design, studioVideo }).heroVideo,
+    heroVideo,
+  );
+  assert.deepEqual(
+    validateDesign({ ...design, studioVideo: null }).heroVideo,
+    heroVideo,
+  );
+  assert.throws(
+    () =>
+      validateDesign({
+        ...design,
+        studioVideo: { ...studioVideo, src: "data:video/mp4;base64,AAAA" },
+      }),
+    /Özel üretim videosu geçersiz/,
+  );
+});

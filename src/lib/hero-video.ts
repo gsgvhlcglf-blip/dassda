@@ -107,12 +107,15 @@ export async function validateBrowserVideo(file: File) {
     URL.revokeObjectURL(url);
   }
 }
-export async function exportBrowserVideo(video?: HeroVideoAsset) {
+export async function exportBrowserVideo(
+  video?: HeroVideoAsset,
+  label = "banner videosu",
+) {
   if (!video?.src.startsWith("idb:")) return undefined;
   const blob = await browserVideoBlob(video.src);
   if (!blob)
     throw Error(
-      "Banner videosu bulunamadı. Yedeği almadan önce videoyu yeniden yükleyin.",
+      `${label[0].toLocaleUpperCase("tr")}${label.slice(1)} bulunamadı. Yedeği almadan önce videoyu yeniden yükleyin.`,
     );
   const bytes = new Uint8Array(await blob.arrayBuffer()),
     chunks: string[] = [];
@@ -123,6 +126,7 @@ export async function exportBrowserVideo(video?: HeroVideoAsset) {
 export async function importBrowserVideo(
   video: HeroVideoAsset | undefined,
   media: unknown,
+  label = "banner videosu",
 ) {
   if (!video?.src.startsWith("idb:")) return;
   const value = media as { src?: string; data?: string } | undefined;
@@ -133,7 +137,7 @@ export async function importBrowserVideo(
     value.data.length > Math.ceil((maxHeroVideoBytes * 4) / 3) + 4
   ) {
     if (await browserVideoBlob(video.src)) return;
-    throw Error("Yedekte banner videosu bulunamadı. Videoyu yeniden yükleyin.");
+    throw Error(`Yedekte ${label} bulunamadı. Videoyu yeniden yükleyin.`);
   }
   const text = atob(value.data),
     bytes = new Uint8Array(text.length);

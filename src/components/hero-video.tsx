@@ -1,13 +1,24 @@
 "use client";
 import { useSiteText } from "./visual-text";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
-import { VisualContext } from "@/lib/visual";
+import { VisualContext, useVisualTranslate } from "@/lib/visual";
+import type { Lang } from "@/lib/types";
 import { browserVideoBlob } from "@/lib/hero-video";
-export function HeroVideo() {
+export function HomeVideo({
+  placement = "banner",
+  fallback = null,
+  lang = "tr",
+}: {
+  placement?: "banner" | "studio";
+  fallback?: ReactNode;
+  lang?: Lang;
+}) {
   const fixedText = useSiteText();
-
-  const { heroVideo } = useContext(VisualContext);
+  const t = useVisualTranslate(lang);
+  const design = useContext(VisualContext);
+  const isStudio = placement === "studio";
+  const source = (isStudio ? design.studioVideo : design.heroVideo)?.src;
   const [src, setSrc] = useState(""),
     [failed, setFailed] = useState(false),
     [playing, setPlaying] = useState(false);
@@ -18,9 +29,9 @@ export function HeroVideo() {
     setSrc("");
     setFailed(false);
     setPlaying(false);
-    if (heroVideo) {
-      if (heroVideo.src.startsWith("idb:"))
-        browserVideoBlob(heroVideo.src)
+    if (source) {
+      if (source.startsWith("idb:"))
+        browserVideoBlob(source)
           .then((blob) => {
             if (active && blob) {
               url = URL.createObjectURL(blob);
@@ -30,13 +41,13 @@ export function HeroVideo() {
           .catch(() => {
             if (active) setFailed(true);
           });
-      else setSrc(heroVideo.src);
+      else setSrc(source);
     }
     return () => {
       active = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [heroVideo?.src]);
+  }, [source]);
   useEffect(() => {
     if (!src || !element.current) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -48,7 +59,12 @@ export function HeroVideo() {
     motion.addEventListener("change", apply);
     return () => motion.removeEventListener("change", apply);
   }, [src]);
-  if (!src || failed) return null;
+  if (!src || failed) return fallback;
+  const playbackLabel = isStudio
+    ? t(playing ? "homeStudioVideoPause" : "homeStudioVideoPlay")
+    : playing
+      ? "Banner videosunu duraklat"
+      : "Banner videosunu oynat";
   return (
     <>
       <video
@@ -59,7 +75,9 @@ export function HeroVideo() {
         loop
         playsInline
         preload="metadata"
-        aria-label={fixedText("copy.video.ndembnceocge")}
+        aria-label={
+          isStudio ? t("homeStudioVideo") : fixedText("copy.video.ndembnceocge")
+        }
         onError={() => setFailed(true)}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
@@ -68,9 +86,7 @@ export function HeroVideo() {
         type="button"
         className="hero-video-toggle"
         data-no-analytics
-        aria-label={
-          playing ? "Banner videosunu duraklat" : "Banner videosunu oynat"
-        }
+        aria-label={playbackLabel}
         onClick={() => {
           const video = element.current;
           if (video?.paused) void video.play().catch(() => {});

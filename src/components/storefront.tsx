@@ -12,7 +12,7 @@ import {
 } from "@/lib/product-commerce";
 import { selectedFitment } from "@/lib/selected-fitment";
 import { photoRoles, defaultPhotoFrame } from "@/lib/photography";
-import { HeroVideo } from "./hero-video";
+import { HomeVideo } from "./hero-video";
 import { GuestOrders } from "./guest-orders";
 import { useHostedPayment, HostedPayment } from "./hosted-payment";
 import { ProductPhoto, PhotoCaption } from "./product-photo";
@@ -179,6 +179,10 @@ export function Storefront({
   const c = useMemo(() => publicCatalog(catalog), [catalog]);
   const lang = resolveStoreLanguage(requestedLang);
   const copy = useVisualCopy(lang);
+  const studioPhoto = useVisualImage(
+    "home.studio.photo",
+    "/images/home-editorial-detail.webp",
+  );
   const t = useVisualTranslate(lang),
     href = (path: string) => {
       const [pathname, search] = path.split("?");
@@ -924,7 +928,7 @@ export function Storefront({
           <>
             <section className="hero">
               <div className="hero-video-canvas" data-visual-image="home.hero">
-                <HeroVideo />
+                <HomeVideo />
               </div>
               <div className="hero-shade" />
               <div className="hero-content">
@@ -956,11 +960,16 @@ export function Storefront({
                       <VisualText textKey="ui:homeStudioIntro" />
                     </p>
                   </div>
-                  <div className="home-studio-photo">
-                    <Art
-                      src="/images/home-editorial-detail.webp"
-                      alt={t("homeStudioPhotoAlt")}
-                      visualId="home.studio.photo"
+                  <div
+                    className="home-studio-photo"
+                    data-visual-image="home.studio.photo"
+                  >
+                    <HomeVideo
+                      placement="studio"
+                      lang={lang}
+                      fallback={
+                        <Art src={studioPhoto} alt={t("homeStudioPhotoAlt")} />
+                      }
                     />
                   </div>
                 </div>

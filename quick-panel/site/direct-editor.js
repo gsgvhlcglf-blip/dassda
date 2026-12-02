@@ -7,6 +7,27 @@ try {
 let siteDirectDirty = false;
 let logoAlignmentRequest = "";
 let logoAlignmentSequence = 0;
+const videoSlots = new Map([
+  [
+    "home.hero",
+    {
+      field: "heroVideo",
+      inputId: "site-hero-video",
+      label: "Banner videosu",
+      removeLabel: "Videoyu kaldır",
+    },
+  ],
+  [
+    "home.studio.photo",
+    {
+      field: "studioVideo",
+      inputId: "site-studio-video",
+      label: "Özel üretim videosu",
+      removeLabel: "Özel üretim videosunu kaldır",
+    },
+  ],
+]);
+const pendingVideoUploads = new Set();
 function openSiteTextManager() {
   if (document.querySelector("#site-text-dialog")) return;
   const dialog = document.createElement("dialog");
@@ -281,9 +302,20 @@ function directEditorHTML() {
   if (!b)
     return "<p>Bu alanın içeriği seçime göre hesaplanır. Ayrıntılı kaydı düzenleyebilir veya yerleşim isteğinizi aşağıya yazabilirsiniz.</p>";
   if (b.type === "image" && b.key === "home.hero")
-    return `<section class="site-direct-editor" data-edit-key="home.hero"><h3>Banner videosu</h3>${heroVideoEditorHTML(b)}<div id="site-direct-status" role="status"></div></section>`;
-  if (b.type === "image")
-    return `<section class="site-direct-editor" data-edit-key="${esc(b.key)}"><h3>${b.key.startsWith("brand:") ? "Logo ayarları" : "Fotoğrafı değiştir"}</h3>${directValue(b) ? `<img class="site-direct-photo" src="${esc(directValue(b))}" alt="Seçili fotoğraf">` : ""}${logoScaleHTML(b)}${photoFrameHTML(b)}<label class="site-upload-label">Yeni fotoğraf seç<input id="site-photo" data-image-key="${esc(b.key)}" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Yeni fotoğraf seç"></label><p>JPEG, PNG veya WebP · En fazla 5 MB. Seçtiğiniz fotoğraf hemen görünür.</p>${heroVideoEditorHTML(b)}<div id="site-direct-status" role="status"></div></section>`;
+    return `<section class="site-direct-editor" data-edit-key="home.hero"><h3>Banner videosu</h3>${videoEditorHTML(b.key)}<div id="site-direct-status" role="status"></div></section>`;
+  if (b.type === "image") {
+    const studio = b.key === "home.studio.photo";
+    const title = studio
+      ? "Özel üretim görseli"
+      : b.key.startsWith("brand:")
+        ? "Logo ayarları"
+        : "Fotoğrafı değiştir";
+    const photoHint = studio
+      ? "Video yoksa bu fotoğraf gösterilir."
+      : "Seçtiğiniz fotoğraf hemen görünür.";
+    const photo = directValue(b);
+    return `<section class="site-direct-editor" data-edit-key="${esc(b.key)}"><h3>${title}</h3>${videoEditorHTML(b.key)}${photo ? `<img class="site-direct-photo" src="${esc(photo)}" alt="Seçili fotoğraf">` : ""}${logoScaleHTML(b)}${photoFrameHTML(b)}<label class="site-upload-label">Yeni fotoğraf seç<input id="site-photo" data-image-key="${esc(b.key)}" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Yeni fotoğraf seç"></label><p>JPEG, PNG veya WebP · En fazla 5 MB. ${photoHint}</p><div id="site-direct-status" role="status"></div></section>`;
+  }
   const number = b.key.endsWith(":price");
   return `<section class="site-direct-editor" data-edit-key="${esc(b.key)}"><h3>${number ? "Fiyatı değiştir (TRY)" : "Metni düzenle"}</h3><label>${b.lang.toUpperCase()} ${number ? `<input id="site-direct-text" aria-label="Seçili metni düzenle" type="number" min="0" step="1" value="${esc(directValue(b))}">` : `<textarea id="site-direct-text" aria-label="Seçili metni düzenle" maxlength="12000">${esc(directValue(b))}</textarea>`}</label>${number ? "" : '<button type="button" class="ghost" data-action="site-text-remove">Metni kaldır</button>'}<p>Yazarken önizleme güncellenir ve bu tarayıcıya kaydedilir.${number ? "" : " Düz metinlere doğrudan sayfanın üzerinde de yazabilirsiniz."}</p><div id="site-direct-status" role="status">Kaydedildi</div></section>`;
 }
@@ -454,40 +486,50 @@ window.addEventListener("message", (event) => {
   }
 });
 
-function heroVideoEditorHTML(binding) {
-  if (binding.key !== "home.hero") return "";
-  const video = siteDesign.heroVideo;
-  return `<div class="site-video-controls"><label class="site-upload-label">Video yükle<input id="site-hero-video" type="file" accept="video/mp4,video/webm" aria-label="Banner videosu yükle"></label><p>MP4 / WebM · En fazla 50 MB · Sessiz ve döngüde oynatılır.</p>${video ? `<p>${esc(video.name)}</p><button type="button" class="button secondary" data-action="site-video-remove">Videoyu kaldır</button>` : ""}</div>`;
+function videoEditorHTML(key) {
+  const slot = videoSlots.get(key);
+  if (!slot) return "";
+  const video = siteDesign[slot.field];
+  const pending = pendingVideoUploads.has(key);
+  const disabled = pending ? " disabled" : "";
+  return `<div class="site-video-controls"><label class="site-upload-label">${key === "home.hero" ? "Video yükle" : slot.label + " yükle"}<input id="${slot.inputId}" data-video-key="${key}" type="file" accept="video/mp4,video/webm" aria-label="${slot.label} yükle"${disabled}></label><p>MP4 / WebM · En fazla 50 MB · Sessiz ve döngüde oynatılır.</p>${pending ? '<p role="status">Video kaydediliyor…</p>' : ""}${video ? `<p>${esc(video.name)}</p><button type="button" class="button secondary" data-action="site-video-remove" data-video-key="${key}"${disabled}>${slot.removeLabel}</button>` : ""}</div>`;
 }
-function saveHeroVideoDraft(video) {
-  const design = validateDesign({ ...siteDesign, heroVideo: video });
+function saveVideoDraft(field, video) {
+  const design = validateDesign({ ...siteDesign, [field]: video });
   localStorage.setItem(KEY + ".design", JSON.stringify(design));
   siteDesign = design;
   sendSiteConfig();
-  paintSiteInspector();
 }
 document.addEventListener("change", async (event) => {
-  if (event.target.id !== "site-hero-video") return;
-  const file = event.target.files?.[0];
+  const target = event.target;
+  const key = target.dataset?.videoKey;
+  const slot = videoSlots.get(key);
+  if (!slot || target.id !== slot.inputId || pendingVideoUploads.has(key)) return;
+  const file = target.files?.[0];
   if (!file) return;
-  event.target.disabled = true;
+  pendingVideoUploads.add(key);
   try {
+    if (siteSelection?.binding?.key === key) paintSiteInspector();
     const video = await KZ_VERSIONS.saveBrowserVideo(file);
-    saveHeroVideoDraft(video);
-    toast("Banner videosu kaydedildi.");
+    saveVideoDraft(slot.field, video);
+    toast(slot.label + " kaydedildi.");
   } catch (error) {
     toast(error.message);
   } finally {
-    event.target.disabled = false;
+    pendingVideoUploads.delete(key);
+    if (siteSelection?.binding?.key === key) paintSiteInspector();
   }
 });
 document.addEventListener("click", (event) => {
-  if (event.target.closest('[data-action="site-video-remove"]')) {
-    try {
-      saveHeroVideoDraft(null);
-      toast("Banner videosu kaldırıldı.");
-    } catch (error) {
-      toast(error.message);
-    }
+  const key = event.target.closest('[data-action="site-video-remove"]')
+    ?.dataset.videoKey;
+  const slot = videoSlots.get(key);
+  if (!slot || pendingVideoUploads.has(key)) return;
+  try {
+    saveVideoDraft(slot.field, null);
+    paintSiteInspector();
+    toast(slot.label + " kaldırıldı.");
+  } catch (error) {
+    toast(error.message);
   }
 });
