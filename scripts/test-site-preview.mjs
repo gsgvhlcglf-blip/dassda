@@ -74,7 +74,7 @@ try {
       .count(),
     0,
   );
-  assert.equal(await studio.locator(".home-studio-video").isVisible(), false);
+  assert.equal(await studio.locator(".home-studio-video, video").count(), 0);
   const images = studio.locator("img");
   assert.equal(await images.count(), 2);
   await images.evaluateAll((items) =>

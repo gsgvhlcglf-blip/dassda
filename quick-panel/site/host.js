@@ -57,7 +57,10 @@ try {
     if (typeof saved.logoGuides === "boolean")
       siteLogoGuides = saved.logoGuides;
     if (typeof saved.note === "string") siteNote = saved.note.slice(0, 8000);
-    if (saved.selection && typeof saved.selection.id === "string")
+    if (
+      typeof saved.selection?.id === "string" &&
+      saved.selection.id !== "home.studio.photo"
+    )
       siteSelection = {
         id: saved.selection.id.slice(0, 120),
         label: String(saved.selection.label || "Bölüm").slice(0, 160),

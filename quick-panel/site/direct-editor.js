@@ -7,27 +7,7 @@ try {
 let siteDirectDirty = false;
 let logoAlignmentRequest = "";
 let logoAlignmentSequence = 0;
-const videoSlots = new Map([
-  [
-    "home.hero",
-    {
-      field: "heroVideo",
-      inputId: "site-hero-video",
-      label: "Banner videosu",
-      removeLabel: "Videoyu kaldır",
-    },
-  ],
-  [
-    "home.studio.photo",
-    {
-      field: "studioVideo",
-      inputId: "site-studio-video",
-      label: "Özel üretim videosu",
-      removeLabel: "Özel üretim videosunu kaldır",
-    },
-  ],
-]);
-const pendingVideoUploads = new Set();
+let heroVideoUploadPending = false;
 function openSiteTextManager() {
   if (document.querySelector("#site-text-dialog")) return;
   const dialog = document.createElement("dialog");
@@ -301,9 +281,8 @@ function directEditorHTML() {
   if (!b)
     return "<p>Bu alanın içeriği seçime göre hesaplanır. Ayrıntılı kaydı düzenleyebilir veya yerleşim isteğinizi aşağıya yazabilirsiniz.</p>";
   if (b.type === "image") {
-    const videoSlot = videoSlots.get(b.key);
-    if (videoSlot)
-      return `<section class="site-direct-editor" data-edit-key="${esc(b.key)}"><h3>${videoSlot.label}</h3>${videoEditorHTML(b.key, videoSlot)}<div id="site-direct-status" role="status"></div></section>`;
+    if (b.key === "home.hero")
+      return `<section class="site-direct-editor" data-edit-key="home.hero"><h3>Banner videosu</h3>${heroVideoEditorHTML()}<div id="site-direct-status" role="status"></div></section>`;
     const title = b.key.startsWith("brand:")
       ? "Logo ayarları"
       : "Fotoğrafı değiştir";
@@ -315,7 +294,7 @@ function directEditorHTML() {
 }
 function saveDirect(binding, value, inline = false) {
   const b = directBinding(binding);
-  if (!b || (b.type === "image" && videoSlots.has(b.key))) return;
+  if (!b || (b.type === "image" && b.key === "home.hero")) return;
   const next = clone(state),
     design = clone(siteDesign);
   try {
@@ -480,63 +459,48 @@ window.addEventListener("message", (event) => {
   }
 });
 
-function videoEditorHTML(key, slot) {
-  const video = siteDesign[slot.field];
-  const studioVideo = slot.field === "studioVideo" ? video : undefined;
-  const pending = pendingVideoUploads.has(key);
-  const disabled = pending ? " disabled" : "";
-  const studioControls = studioVideo
-    ? `${studioVideo.disabled ? '<p role="status">Video devre dışı.</p>' : ""}<button type="button" class="button secondary" data-action="site-studio-video-toggle" data-video-key="${key}"${disabled}>${studioVideo.disabled ? "Videoyu etkinleştir" : "Videoyu devre dışı bırak"}</button>`
+function heroVideoEditorHTML() {
+  const video = siteDesign.heroVideo;
+  const disabled = heroVideoUploadPending ? " disabled" : "";
+  const status = heroVideoUploadPending
+    ? '<p role="status">Video kaydediliyor…</p>'
     : "";
-  return `<div class="site-video-controls"><label class="site-upload-label">${key === "home.hero" ? "Video yükle" : slot.label + " yükle"}<input id="${slot.inputId}" data-video-key="${key}" type="file" accept="video/mp4,video/webm" aria-label="${slot.label} yükle"${disabled}></label><p>MP4 / WebM · En fazla 50 MB · Sessiz ve döngüde oynatılır.</p>${pending ? '<p role="status">Video kaydediliyor…</p>' : ""}${video ? `<p>${esc(video.name)}</p>${studioControls}<button type="button" class="button secondary" data-action="site-video-remove" data-video-key="${key}"${disabled}>${slot.removeLabel}</button>` : ""}</div>`;
+  return `<div class="site-video-controls"><label class="site-upload-label">Video yükle<input id="site-hero-video" type="file" accept="video/mp4,video/webm" aria-label="Banner videosu yükle"${disabled}></label><p>MP4 / WebM · En fazla 50 MB · Sessiz ve döngüde oynatılır.</p>${status}${video ? `<p>${esc(video.name)}</p><button type="button" class="button secondary" data-action="site-video-remove"${disabled}>Videoyu kaldır</button>` : ""}</div>`;
 }
-function saveVideoDraft(field, video) {
-  const design = validateDesign({ ...siteDesign, [field]: video });
+function saveHeroVideoDraft(video) {
+  const design = validateDesign({ ...siteDesign, heroVideo: video });
   localStorage.setItem(KEY + ".design", JSON.stringify(design));
   siteDesign = design;
   sendSiteConfig();
 }
 document.addEventListener("change", async (event) => {
   const target = event.target;
-  const key = target.dataset?.videoKey;
-  const slot = videoSlots.get(key);
-  if (!slot || target.id !== slot.inputId || pendingVideoUploads.has(key)) return;
+  if (target.id !== "site-hero-video" || heroVideoUploadPending) return;
   const file = target.files?.[0];
   if (!file) return;
-  const keepDisabled =
-    slot.field === "studioVideo" && siteDesign.studioVideo?.disabled === true;
-  pendingVideoUploads.add(key);
+  heroVideoUploadPending = true;
   try {
-    if (siteSelection?.binding?.key === key) paintSiteInspector();
+    if (siteSelection?.binding?.key === "home.hero") paintSiteInspector();
     const video = await KZ_VERSIONS.saveBrowserVideo(file);
-    saveVideoDraft(slot.field, keepDisabled ? { ...video, disabled: true } : video);
-    toast(slot.label + " kaydedildi.");
+    saveHeroVideoDraft(video);
+    toast("Banner videosu kaydedildi.");
   } catch (error) {
     toast(error.message);
   } finally {
-    pendingVideoUploads.delete(key);
-    if (siteSelection?.binding?.key === key) paintSiteInspector();
+    heroVideoUploadPending = false;
+    if (siteSelection?.binding?.key === "home.hero") paintSiteInspector();
   }
 });
 document.addEventListener("click", (event) => {
-  const button = event.target.closest(
-    '[data-action="site-video-remove"], [data-action="site-studio-video-toggle"]',
-  );
-  const key = button?.dataset.videoKey;
-  const slot = videoSlots.get(key);
-  if (!slot || pendingVideoUploads.has(key)) return;
+  if (
+    !event.target.closest('[data-action="site-video-remove"]') ||
+    heroVideoUploadPending
+  )
+    return;
   try {
-    if (button.dataset.action === "site-studio-video-toggle") {
-      const video = siteDesign.studioVideo;
-      if (slot.field !== "studioVideo" || !video) return;
-      saveVideoDraft(slot.field, { ...video, disabled: !video.disabled });
-      paintSiteInspector();
-      $('[data-action="site-studio-video-toggle"]')?.focus({ preventScroll: true });
-      return;
-    }
-    saveVideoDraft(slot.field, null);
+    saveHeroVideoDraft(null);
     paintSiteInspector();
-    toast(slot.label + " kaldırıldı.");
+    toast("Banner videosu kaldırıldı.");
   } catch (error) {
     toast(error.message);
   }

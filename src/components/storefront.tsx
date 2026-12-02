@@ -12,7 +12,7 @@ import {
 } from "@/lib/product-commerce";
 import { selectedFitment } from "@/lib/selected-fitment";
 import { photoRoles, defaultPhotoFrame } from "@/lib/photography";
-import { HomeVideo } from "./hero-video";
+import { HeroVideo } from "./hero-video";
 import { GuestOrders } from "./guest-orders";
 import { useHostedPayment, HostedPayment } from "./hosted-payment";
 import { ProductPhoto, PhotoCaption } from "./product-photo";
@@ -924,7 +924,7 @@ export function Storefront({
           <>
             <section className="hero">
               <div className="hero-video-canvas" data-visual-image="home.hero">
-                <HomeVideo />
+                <HeroVideo />
               </div>
               <div className="hero-shade" />
               <div className="hero-content">
@@ -948,31 +948,12 @@ export function Storefront({
             >
               <div className="home-studio-inner">
                 <div className="home-studio-intro">
-                  <div className="home-studio-copy">
-                    <h2 id="home-studio-title">
-                      <VisualText textKey="ui:homeStudioTitle" />
-                    </h2>
-                    <p>
-                      <VisualText textKey="ui:homeStudioIntro" />
-                    </p>
-                  </div>
-                  <div
-                    className="home-studio-video"
-                    data-visual-image="home.studio.photo"
-                  >
-                    <HomeVideo
-                      placement="studio"
-                      lang={lang}
-                      fallback={
-                        <button
-                          className="button outline home-studio-video-edit"
-                          type="button"
-                        >
-                          {t("homeStudioVideoEdit")}
-                        </button>
-                      }
-                    />
-                  </div>
+                  <h2 id="home-studio-title">
+                    <VisualText textKey="ui:homeStudioTitle" />
+                  </h2>
+                  <p>
+                    <VisualText textKey="ui:homeStudioIntro" />
+                  </p>
                 </div>
                 <section
                   className="home-studio-methods"

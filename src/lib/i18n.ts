@@ -77,26 +77,6 @@ const messages = {
     "We can apply carbon fibre to your existing part or make a new part from a mould.",
     "Нанесём карбон на вашу деталь или изготовим новую в форме.",
   ],
-  homeStudioVideoEdit: [
-    "Özel üretim videosunu düzenle",
-    "Edit the custom production video",
-    "Редактировать видео об изготовлении на заказ",
-  ],
-  homeStudioVideo: [
-    "Özel üretim videosu",
-    "Custom production video",
-    "Видео об изготовлении на заказ",
-  ],
-  homeStudioVideoPlay: [
-    "Özel üretim videosunu oynat",
-    "Play custom production video",
-    "Воспроизвести видео об изготовлении на заказ",
-  ],
-  homeStudioVideoPause: [
-    "Özel üretim videosunu duraklat",
-    "Pause custom production video",
-    "Приостановить видео об изготовлении на заказ",
-  ],
   homeServices: [
     "Parçan için iki seçenek",
     "Two options for your part",

@@ -1,25 +1,12 @@
 "use client";
 import { useSiteText } from "./visual-text";
-import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { VisualContext, useVisualTranslate } from "@/lib/visual";
-import type { Lang } from "@/lib/types";
+import { VisualContext } from "@/lib/visual";
 import { browserVideoBlob } from "@/lib/hero-video";
-export function HomeVideo({
-  placement = "banner",
-  fallback = null,
-  lang = "tr",
-}: {
-  placement?: "banner" | "studio";
-  fallback?: ReactNode;
-  lang?: Lang;
-}) {
+export function HeroVideo() {
   const fixedText = useSiteText();
-  const t = useVisualTranslate(lang);
-  const design = useContext(VisualContext);
-  const isStudio = placement === "studio";
-  const asset = isStudio ? design.studioVideo : design.heroVideo;
-  const source = isStudio && asset?.disabled ? undefined : asset?.src;
+  const source = useContext(VisualContext).heroVideo?.src;
   const [src, setSrc] = useState(""),
     [failed, setFailed] = useState(false),
     [playing, setPlaying] = useState(false);
@@ -60,12 +47,7 @@ export function HomeVideo({
     motion.addEventListener("change", apply);
     return () => motion.removeEventListener("change", apply);
   }, [src]);
-  if (!source || !src || failed) return fallback;
-  const playbackLabel = isStudio
-    ? t(playing ? "homeStudioVideoPause" : "homeStudioVideoPlay")
-    : playing
-      ? "Banner videosunu duraklat"
-      : "Banner videosunu oynat";
+  if (!source || !src || failed) return null;
   return (
     <>
       <video
@@ -76,9 +58,7 @@ export function HomeVideo({
         loop
         playsInline
         preload="metadata"
-        aria-label={
-          isStudio ? t("homeStudioVideo") : fixedText("copy.video.ndembnceocge")
-        }
+        aria-label={fixedText("copy.video.ndembnceocge")}
         onError={() => setFailed(true)}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
@@ -87,7 +67,9 @@ export function HomeVideo({
         type="button"
         className="hero-video-toggle"
         data-no-analytics
-        aria-label={playbackLabel}
+        aria-label={
+          playing ? "Banner videosunu duraklat" : "Banner videosunu oynat"
+        }
         onClick={() => {
           const video = element.current;
           if (video?.paused) void video.play().catch(() => {});

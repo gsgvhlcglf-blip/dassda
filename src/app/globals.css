@@ -3081,18 +3081,7 @@ body:has(.product-lightbox[open]) { overflow: hidden; }
   padding-bottom: clamp(28px, 3.8vw, 56px);
 }
 
-.home-studio-intro:has(.home-studio-video video) {
-  display: grid;
-  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-  align-items: center;
-  gap: clamp(24px, 4vw, 60px);
-}
-
-.home-studio-intro:has(.home-studio-video video) .home-studio-copy h2 {
-  max-width: 12ch;
-}
-
-.home-studio-copy h2 {
+.home-studio-intro h2 {
   font-size: clamp(38px, 4.8vw, 64px);
   font-weight: 700;
   line-height: 0.98;
@@ -3100,7 +3089,7 @@ body:has(.product-lightbox[open]) { overflow: hidden; }
   overflow-wrap: anywhere;
 }
 
-.home-studio-copy p {
+.home-studio-intro p {
   max-width: 38ch;
   margin-top: 18px;
   color: var(--studio-muted);
@@ -3110,33 +3099,6 @@ body:has(.product-lightbox[open]) { overflow: hidden; }
 
 .home-studio-methods:focus-visible {
   outline-color: var(--studio-accent);
-}
-
-.home-studio-video:has(video),
-.home-studio-card-image {
-  position: relative;
-  overflow: hidden;
-}
-
-.home-studio-video:not(:has(video)) {
-  display: none;
-}
-
-html[data-kuzmin-editing="true"] .home-studio-video:not(:has(video)) {
-  display: block;
-  margin-top: 18px;
-}
-
-.home-studio-video:has(video) {
-  min-height: clamp(260px, 26vw, 410px);
-  background: var(--panel2);
-  border: 1px solid var(--line);
-}
-
-.home-studio-video-edit {
-  font-size: 0.875rem;
-  letter-spacing: normal;
-  text-transform: none;
 }
 
 .home-studio-methods {
@@ -3191,6 +3153,8 @@ html[data-kuzmin-editing="true"] .home-studio-video:not(:has(video)) {
 }
 
 .home-studio-card-image {
+  position: relative;
+  overflow: hidden;
   flex: none;
   aspect-ratio: 2 / 1;
   background: #14181b;
@@ -3212,16 +3176,11 @@ html[data-kuzmin-editing="true"] .home-studio-video:not(:has(video)) {
     padding-block: 32px;
   }
 
-  .home-studio-intro:has(.home-studio-video video),
   .home-studio-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .home-studio-intro {
     padding-bottom: 26px;
-  }
-
-  .home-studio-video:has(video) {
-    min-height: clamp(210px, 57vw, 300px);
   }
 }
