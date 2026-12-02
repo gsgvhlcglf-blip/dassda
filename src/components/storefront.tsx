@@ -1,7 +1,6 @@
 "use client";
 import { VisualText, useSiteText } from "./visual-text";
 import { CustomCarbonPage } from "./request-pages";
-import { requestLink } from "@/lib/requests";
 import { QuoteRequest } from "./quote-request";
 import { FooterNavigation } from "./footer-navigation";
 import { ProductPrice } from "./product-price";
@@ -958,7 +957,7 @@ export function Storefront({
                     </p>
                     <div className="home-studio-actions">
                       <button
-                        className="button"
+                        className="button outline"
                         type="button"
                         onClick={scrollToHomeServices}
                       >
@@ -1009,24 +1008,9 @@ export function Storefront({
                     )}
                   </div>
                 </section>
-                <section
-                  className="home-studio-request"
-                  aria-labelledby="home-request-title"
-                >
-                  <div>
-                    <h2 id="home-request-title">
-                      <VisualText textKey="ui:homeProductionTitle" />
-                    </h2>
-                    <p>
-                      <VisualText textKey="ui:homeProductionIntro" />
-                    </p>
-                  </div>
-                  <Link className="button" href={requestLink("custom")}>
-                    <VisualText textKey="ui:homeCustomAction" />
-                  </Link>
-                </section>
               </div>
             </section>
+            <QuoteRequest home lang={lang} />
           </>
         ) : s[0] === "motosikletler" ? (
           renderMotorcycles()

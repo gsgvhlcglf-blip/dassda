@@ -48,7 +48,6 @@ const regions: [string, string, string][] = [
     "Ana sayfa · Özel üretim tanıtımı",
   ],
   ["#hizmetler", "home.services", "Ana sayfa · Üretim yöntemleri"],
-  [".home-studio-request", "home.request", "Ana sayfa · Talep oluştur"],
   [
     ".quote-request:not(.home-custom)",
     "request.quote",

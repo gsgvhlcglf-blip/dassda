@@ -102,7 +102,7 @@ try {
   await customer
     .getByRole("heading", { name: "İki sekmede aynı sonuç", exact: true })
     .waitFor();
-  assert.equal(await frame().locator("#main > section").count(), 2);
+  assert.equal(await frame().locator("#main > section").count(), 3);
   assert.equal(await frame().locator(".home-studio-card").count(), 2);
   await frame().locator("#home-services-title span").click();
   await page.waitForFunction(
@@ -144,8 +144,8 @@ try {
     fullPage: true,
   });
   await customer
-    .locator(".home-studio-request")
-    .getByRole("link", { name: "Talep oluştur" })
+    .locator(".home-custom.quote-request")
+    .getByRole("link", { name: "Talep oluştur", exact: true })
     .click();
   await customer.locator(".request-simple-form").waitFor();
   await customer.locator(".header-wordmark").click();

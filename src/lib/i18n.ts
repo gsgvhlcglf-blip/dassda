@@ -115,16 +115,6 @@ const messages = {
     "Vacuum draws resin through the carbon fabric. Once cured, the part is removed from the mould.",
     "Вакуум протягивает смолу через углеткань. После отверждения деталь извлекают из формы.",
   ],
-  homeProductionTitle: [
-    "Parçanı göster, birlikte planlayalım.",
-    "Show us your part. Let’s make a plan.",
-    "Покажите деталь, и мы согласуем план.",
-  ],
-  homeProductionIntro: [
-    "Fotoğraf ve ölçüleri paylaş. Uygun yöntemi, fiyatı ve süreyi netleştirelim.",
-    "Share photos and dimensions. We’ll agree on the method, price and timeline.",
-    "Пришлите фотографии и размеры. Согласуем метод, цену и сроки.",
-  ],
   homeChooseBrand: ["Markanı seç.", "Choose your brand.", "Выберите марку."],
   homeCustomTitle: [
     "Ürününü bulamadın mı?",

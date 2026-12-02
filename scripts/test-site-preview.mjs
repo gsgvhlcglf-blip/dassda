@@ -50,16 +50,23 @@ try {
       .evaluateAll((sections) =>
         sections.map((section) => section.querySelector("h1, h2")?.textContent),
       ),
-    ["Karbonfiber uygulama ve üretim", "Parçana özel karbonfiber"],
+    [
+      "Karbonfiber uygulama ve üretim",
+      "Parçana özel karbonfiber",
+      "Ürününü bulamadın mı?",
+    ],
   );
   const studio = frame().locator("#main > .hero + .home-studio");
   assert.deepEqual(
     await studio.getByRole("heading", { level: 2 }).allTextContents(),
-    [
-      "Parçana özel karbonfiber",
-      "Parçan için iki seçenek",
-      "Parçanı göster, birlikte planlayalım.",
-    ],
+    ["Parçana özel karbonfiber", "Parçan için iki seçenek"],
+  );
+  assert.ok(
+    await studio.evaluate(
+      (section) =>
+        getComputedStyle(section).backgroundColor ===
+        getComputedStyle(document.body).backgroundColor,
+    ),
   );
   const images = studio.locator("img");
   assert.equal(await images.count(), 3);
@@ -81,9 +88,16 @@ try {
   assert.ok(await methodsHasFocus());
   await studio.getByRole("button", { name: "Özel üretimi incele" }).click();
   assert.ok(await methodsHasFocus());
-  await studio
-    .locator(".home-studio-request")
-    .getByRole("link", { name: "Talep oluştur" })
+  const request = frame().locator(
+    "#main > .home-studio + .home-custom.quote-request",
+  );
+  assert.equal(await request.locator(".home-custom-card").count(), 1);
+  const requestLinks = frame()
+    .locator("#main")
+    .getByRole("link", { name: "Talep oluştur", exact: true });
+  assert.equal(await requestLinks.count(), 1);
+  await request
+    .getByRole("link", { name: "Talep oluştur", exact: true })
     .click();
   await frame().locator("#talep-formu form").waitFor();
   console.log("PASS: visual-first homepage uses actual storefront.");
