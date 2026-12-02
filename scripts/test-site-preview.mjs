@@ -120,18 +120,32 @@ try {
   const quiz = studio.locator(".home-studio-methods + .home-method-quiz");
   const answer = (name, value) =>
     quiz.locator(`input[name="${name}"][value="${value}"]`);
-  const start = quiz.getByRole("button", {
-    name: "Sana uygun yöntemi keşfet",
-    exact: true,
-  });
   const next = quiz.getByRole("button", { name: "Devam et", exact: true });
   const recommend = quiz.getByRole("button", {
     name: "Tavsiyeni gör",
     exact: true,
   });
   const result = quiz.locator(".method-quiz-result");
-  assert.equal(await quiz.locator("img, video, svg, a, fieldset").count(), 0);
-  await start.click();
+  assert.equal(await quiz.locator("img, video, svg, a").count(), 0);
+  assert.equal(await quiz.locator("fieldset").count(), 1);
+  assert.ok(
+    await quiz
+      .getByText(
+        "Her parçanın kullanım koşulları ve ihtiyaçları farklıdır. Birkaç kısa soruyu yanıtlayarak parçan için en uygun karbon fiber üretim yöntemini keşfet.",
+        { exact: true },
+      )
+      .isVisible(),
+  );
+  assert.equal(
+    await quiz
+      .getByRole("button", { name: "Sana uygun yöntemi keşfet" })
+      .count(),
+    0,
+  );
+  assert.equal(
+    await quiz.getByRole("button", { name: "Geri", exact: true }).count(),
+    0,
+  );
   assert.equal(await next.isDisabled(), true);
 
   const selected = [
@@ -213,7 +227,7 @@ try {
   await result
     .getByRole("button", { name: "Anketi yeniden başlat", exact: true })
     .click();
-  await start.click();
+  assert.ok(await answer("purpose", "appearance").isVisible());
   assert.equal(await next.isDisabled(), true);
   assert.equal(await quiz.locator("input:checked").count(), 0);
   assert.equal(await quiz.locator("a").count(), 0);

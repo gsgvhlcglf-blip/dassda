@@ -3198,8 +3198,12 @@ body:has(.product-lightbox[open]) { overflow: hidden; }
   margin-top: 14px;
 }
 
-.method-quiz-intro .button {
-  margin-top: 23px;
+.method-quiz-intro {
+  margin-bottom: clamp(24px, 3vw, 40px);
+}
+
+.method-quiz-form .method-quiz-actions .button {
+  margin-inline-start: auto;
 }
 
 .home-method-quiz .button {

@@ -174,7 +174,7 @@ const total = methodQuizQuestions.length;
 
 export function MethodQuiz({ lang }: { lang: Lang }) {
   const [answers, setAnswers] = useState<MethodDraft>({});
-  const [step, setStep] = useState(-1);
+  const [step, setStep] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const interacted = useRef(false);
   const question = methodQuizQuestions[step];
@@ -195,7 +195,6 @@ export function MethodQuiz({ lang }: { lang: Lang }) {
         0,
     );
     if (
-      step < 0 ||
       step === total ||
       bounds.bottom <= topInset ||
       bounds.top >= window.innerHeight
@@ -210,158 +209,135 @@ export function MethodQuiz({ lang }: { lang: Lang }) {
       aria-labelledby="home-method-quiz-title"
       data-no-analytics
     >
-      {step < 0 ? (
-        <div className="method-quiz-intro">
-          <h2
-            id="home-method-quiz-title"
-            ref={heading}
-            tabIndex={-1}
-            data-quiz-heading
-          >
-            <VisualText textKey="ui:methodQuizTitle" />
-          </h2>
-          <p>
-            <VisualText textKey="ui:methodQuizIntro" />
-          </p>
-          <button
-            className="button"
-            type="button"
-            onClick={() => {
-              interacted.current = true;
-              setStep(0);
+      <div className="method-quiz-intro">
+        <h2 id="home-method-quiz-title">
+          <VisualText textKey="ui:methodQuizTitle" />
+        </h2>
+        <p>
+          <VisualText textKey="ui:methodQuizIntro" />
+        </p>
+      </div>
+      {result ? (
+        <MethodQuizResult
+          result={result}
+          heading={heading}
+          onEdit={() => setStep(0)}
+          onRestart={() => {
+            setAnswers({});
+            setStep(0);
+          }}
+        />
+      ) : (
+        question && (
+          <form
+            className="method-quiz-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (answered) {
+                interacted.current = true;
+                setStep(step + 1);
+              }
             }}
           >
-            <VisualText textKey="ui:methodQuizStart" />
-          </button>
-        </div>
-      ) : (
-        <>
-          <h2 className="sr-only" id="home-method-quiz-title">
-            <VisualText textKey="ui:methodQuizTitle" />
-          </h2>
-          {result ? (
-            <MethodQuizResult
-              result={result}
-              heading={heading}
-              onEdit={() => setStep(0)}
-              onRestart={() => {
-                setAnswers({});
-                setStep(-1);
-              }}
-            />
-          ) : (
-            question && (
-              <form
-                className="method-quiz-form"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (answered) setStep(step + 1);
-                }}
-              >
-                <div className="method-quiz-progress">
-                  <span id="method-quiz-position" className="eyebrow">
-                    <span className="sr-only">
-                      <VisualText textKey="ui:methodQuizStep" />{" "}
-                    </span>
-                    {position} / {total}
-                  </span>
-                  <progress
-                    value={step + 1}
-                    max={total}
-                    aria-labelledby="method-quiz-position"
-                  />
-                </div>
+            <div className="method-quiz-progress">
+              <span id="method-quiz-position" className="eyebrow">
+                <span className="sr-only">
+                  <VisualText textKey="ui:methodQuizStep" />{" "}
+                </span>
+                {position} / {total}
+              </span>
+              <progress
+                value={step + 1}
+                max={total}
+                aria-labelledby="method-quiz-position"
+              />
+            </div>
 
-                <div className="method-quiz-step" key={question.name}>
-                  <div>
-                    <h3
-                      id="method-quiz-question"
-                      ref={heading}
-                      tabIndex={-1}
-                      data-quiz-heading
-                      aria-describedby="method-quiz-position"
-                    >
-                      <VisualText
-                        textKey={`ui:${questionText(question.name)}`}
-                      />
-                    </h3>
-                    {"hint" in question && (
-                      <p id="method-quiz-hint">
-                        <VisualText
-                          textKey={`ui:${questionHintText(question.name)}`}
-                        />
-                      </p>
-                    )}
-                  </div>
-                  <fieldset
-                    className="method-quiz-options"
-                    aria-labelledby="method-quiz-question"
-                    aria-describedby={
-                      "hint" in question ? "method-quiz-hint" : undefined
-                    }
-                  >
-                    {Object.keys(question.options).map((value) => (
-                      <label className="method-quiz-option" key={value}>
-                        <input
-                          type={
-                            question.name === "environment"
-                              ? "checkbox"
-                              : "radio"
-                          }
-                          name={question.name}
-                          value={value}
-                          required={question.name !== "environment"}
-                          checked={
-                            typeof selected === "string"
-                              ? selected === value
-                              : (selected?.includes(
-                                  value as EnvironmentAnswer,
-                                ) ?? false)
-                          }
-                          onChange={() =>
-                            setAnswers((previous) =>
-                              question.name === "environment"
-                                ? {
-                                    ...previous,
-                                    environment: toggleEnvironment(
-                                      previous.environment ?? [],
-                                      value as EnvironmentAnswer,
-                                    ),
-                                  }
-                                : { ...previous, [question.name]: value },
-                            )
-                          }
-                        />
-                        <VisualText
-                          textKey={`ui:${answerText(question.name, value)}`}
-                        />
-                      </label>
-                    ))}
-                  </fieldset>
-                </div>
-
-                <div className="method-quiz-actions">
-                  <button
-                    className="text-link"
-                    type="button"
-                    onClick={() => setStep(step - 1)}
-                  >
-                    <VisualText textKey="ui:methodQuizBack" />
-                  </button>
-                  <button className="button" type="submit" disabled={!answered}>
+            <div className="method-quiz-step" key={question.name}>
+              <div>
+                <h3
+                  id="method-quiz-question"
+                  ref={heading}
+                  tabIndex={-1}
+                  data-quiz-heading
+                  aria-describedby="method-quiz-position"
+                >
+                  <VisualText textKey={`ui:${questionText(question.name)}`} />
+                </h3>
+                {"hint" in question && (
+                  <p id="method-quiz-hint">
                     <VisualText
-                      textKey={
-                        step === total - 1
-                          ? "ui:methodQuizSubmit"
-                          : "ui:methodQuizNext"
+                      textKey={`ui:${questionHintText(question.name)}`}
+                    />
+                  </p>
+                )}
+              </div>
+              <fieldset
+                className="method-quiz-options"
+                aria-labelledby="method-quiz-question"
+                aria-describedby={
+                  "hint" in question ? "method-quiz-hint" : undefined
+                }
+              >
+                {Object.keys(question.options).map((value) => (
+                  <label className="method-quiz-option" key={value}>
+                    <input
+                      type={
+                        question.name === "environment" ? "checkbox" : "radio"
+                      }
+                      name={question.name}
+                      value={value}
+                      required={question.name !== "environment"}
+                      checked={
+                        typeof selected === "string"
+                          ? selected === value
+                          : (selected?.includes(value as EnvironmentAnswer) ??
+                            false)
+                      }
+                      onChange={() =>
+                        setAnswers((previous) =>
+                          question.name === "environment"
+                            ? {
+                                ...previous,
+                                environment: toggleEnvironment(
+                                  previous.environment ?? [],
+                                  value as EnvironmentAnswer,
+                                ),
+                              }
+                            : { ...previous, [question.name]: value },
+                        )
                       }
                     />
-                  </button>
-                </div>
-              </form>
-            )
-          )}
-        </>
+                    <VisualText
+                      textKey={`ui:${answerText(question.name, value)}`}
+                    />
+                  </label>
+                ))}
+              </fieldset>
+            </div>
+
+            <div className="method-quiz-actions">
+              {step > 0 && (
+                <button
+                  className="text-link"
+                  type="button"
+                  onClick={() => setStep(step - 1)}
+                >
+                  <VisualText textKey="ui:methodQuizBack" />
+                </button>
+              )}
+              <button className="button" type="submit" disabled={!answered}>
+                <VisualText
+                  textKey={
+                    step === total - 1
+                      ? "ui:methodQuizSubmit"
+                      : "ui:methodQuizNext"
+                  }
+                />
+              </button>
+            </div>
+          </form>
+        )
       )}
     </section>
   );

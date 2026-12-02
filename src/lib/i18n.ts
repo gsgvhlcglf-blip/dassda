@@ -116,11 +116,6 @@ const messages = {
     "Each part has its own use and requirements. Answer a few short questions to find the carbon fibre manufacturing method that suits yours.",
     "У каждой детали свои условия эксплуатации и требования. Ответьте на несколько коротких вопросов, чтобы подобрать способ изготовления.",
   ],
-  methodQuizStart: [
-    "Sana uygun yöntemi keşfet",
-    "Find the right method for you",
-    "Найти подходящий метод",
-  ],
   methodQuizStep: ["Soru", "Question", "Вопрос"],
   methodQuizBack: ["Geri", "Back", "Назад"],
   methodQuizNext: ["Devam et", "Continue", "Продолжить"],
