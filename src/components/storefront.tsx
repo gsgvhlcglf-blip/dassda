@@ -71,48 +71,26 @@ const legacyHomeTitles = {
 
 const homeServices = [
   {
-    title: "homeLamination",
-    subtitle: "homeLaminationSubtitle",
+    label: "homeLamination",
+    title: "homeLaminationSubtitle",
     description: "homeLaminationDescription",
-    stages: [
-      ["homeExistingPart", "M5 29 26 18l31 10-22 12Z M5 29v5l30 11 22-12v-5"],
-      [
-        "homeCarbonLayer",
-        "M5 32 26 21l31 10-22 12Z M5 20 26 9l31 10-22 12Z M15 20l8 3m-1-7 10 4m-2-8 11 4",
-      ],
-      [
-        "homeFinishedSurface",
-        "M5 26 26 15l31 10-22 12Z M5 26v7l30 11 22-12v-7 M16 25l11 4m-3-8 11 4m-2-8 11 4",
-      ],
-    ],
+    image: "/images/process-lamination.svg",
+    visualId: "home.studio.lamination",
   },
   {
-    title: "homeInfusion",
-    subtitle: "homeInfusionSubtitle",
+    label: "homeInfusion",
+    title: "homeInfusionSubtitle",
     description: "homeInfusionDescription",
-    stages: [
-      [
-        "homeMould",
-        "M5 28 26 16l31 10-22 13Z M5 28v6l30 11 22-13v-6 M15 28l12-7 19 6-12 7Z",
-      ],
-      [
-        "homeResinTransfer",
-        "M5 32 26 21l31 10-22 12Z M12 28l10-11 25 6 3 10 M48 6v9l-7 7 M21 5v8l6 6 M44 12l4 3 4-3",
-      ],
-      [
-        "homeNewPart",
-        "M9 23 28 13l26 8-21 12Z M9 23v5l24 10 21-12v-5 M5 35l29 11 24-13 M24 11V4m-3 3 3-3 3 3",
-      ],
-    ],
+    image: "/images/process-infusion.svg",
+    visualId: "home.studio.infusion",
   },
 ] as const;
 
-const homeProcess = [
-  ["homeShareRequest", "homeShareRequestDescription"],
-  ["homeDefineQuote", "homeDefineQuoteDescription"],
-  ["homeApprove", "homeApproveDescription"],
-  ["homeDeliver", "homeDeliverDescription"],
-] as const;
+function scrollToHomeServices() {
+  const services = document.getElementById("hizmetler");
+  services?.focus({ preventScroll: true });
+  services?.scrollIntoView();
+}
 
 function modelSearchText(value: string) {
   return value
@@ -959,111 +937,94 @@ export function Storefront({
                 <button
                   className="button"
                   type="button"
-                  onClick={() => {
-                    const services = document.getElementById("hizmetler");
-                    services?.focus({ preventScroll: true });
-                    services?.scrollIntoView();
-                  }}
+                  onClick={scrollToHomeServices}
                 >
                   <VisualText textKey="ui:homeExploreMethods" />
                 </button>
               </div>
             </section>
             <section
-              className="page-section home-services"
-              id="hizmetler"
-              aria-labelledby="home-services-title"
-              tabIndex={-1}
+              className="home-studio"
+              aria-labelledby="home-studio-title"
             >
-              <h2 id="home-services-title">
-                <VisualText textKey="ui:homeServices" />
-              </h2>
-              <div className="home-service-grid">
-                {homeServices.map(
-                  ({ title, subtitle, description, stages }) => (
-                    <article className="home-service-card" key={title}>
-                      <h3>
-                        <VisualText textKey={`ui:${title}`} />
-                      </h3>
-                      <p className="home-service-subtitle">
-                        <VisualText textKey={`ui:${subtitle}`} />
-                      </p>
-                      <p>
-                        <VisualText textKey={`ui:${description}`} />
-                      </p>
-                      <ol className="home-service-stages">
-                        {stages.map(([label, drawing], index) => (
-                          <li key={label}>
-                            <svg
-                              aria-hidden="true"
-                              width="64"
-                              height="48"
-                              viewBox="0 0 64 48"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.5"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <path d={drawing} />
-                            </svg>
-                            <VisualText textKey={`ui:${label}`} />
-                            {index < stages.length - 1 && (
-                              <ArrowRight
-                                className="home-stage-arrow"
-                                aria-hidden="true"
-                                size={15}
-                              />
-                            )}
-                          </li>
-                        ))}
-                      </ol>
-                    </article>
-                  ),
-                )}
-              </div>
-            </section>
-            <section
-              className="page-section home-process"
-              aria-labelledby="home-process-title"
-            >
-              <h2 id="home-process-title">
-                <VisualText textKey="ui:homeProcess" />
-              </h2>
-              <ol>
-                {homeProcess.map(([title, description], index) => (
-                  <li key={title}>
-                    <span className="home-step-number" aria-hidden="true">
-                      {index + 1}
-                    </span>
-                    <h3>
-                      <VisualText textKey={`ui:${title}`} />
-                    </h3>
+              <div className="home-studio-inner">
+                <div className="home-studio-intro">
+                  <div className="home-studio-copy">
+                    <h2 id="home-studio-title">
+                      <VisualText textKey="ui:homeStudioTitle" />
+                    </h2>
                     <p>
-                      <VisualText textKey={`ui:${description}`} />
+                      <VisualText textKey="ui:homeStudioIntro" />
                     </p>
-                  </li>
-                ))}
-              </ol>
-            </section>
-            <section
-              className="home-custom"
-              aria-labelledby="home-request-title"
-            >
-              <div className="home-custom-card">
-                <div>
-                  <h2 id="home-request-title">
-                    <VisualText textKey="ui:homeProductionTitle" />
-                  </h2>
-                  <p>
-                    <VisualText textKey="ui:homeProductionIntro" />
-                  </p>
+                    <div className="home-studio-actions">
+                      <button
+                        className="button"
+                        type="button"
+                        onClick={scrollToHomeServices}
+                      >
+                        <VisualText textKey="ui:homeStudioExplore" />
+                      </button>
+                      <Link href={href("/motosikletler")}>
+                        <VisualText textKey="ui:homeStudioCatalog" />
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="home-studio-photo">
+                    <Art
+                      src="/images/home-editorial-detail.webp"
+                      alt={t("homeStudioPhotoAlt")}
+                      visualId="home.studio.photo"
+                    />
+                  </div>
                 </div>
-                <div className="home-custom-action">
+                <section
+                  className="home-studio-methods"
+                  id="hizmetler"
+                  aria-labelledby="home-services-title"
+                  tabIndex={-1}
+                >
+                  <h2 id="home-services-title">
+                    <VisualText textKey="ui:homeServices" />
+                  </h2>
+                  <div className="home-studio-grid">
+                    {homeServices.map(
+                      ({ label, title, description, image, visualId }) => (
+                        <article className="home-studio-card" key={label}>
+                          <div className="home-studio-card-copy">
+                            <p className="home-studio-label">
+                              <VisualText textKey={`ui:${label}`} />
+                            </p>
+                            <h3>
+                              <VisualText textKey={`ui:${title}`} />
+                            </h3>
+                            <p>
+                              <VisualText textKey={`ui:${description}`} />
+                            </p>
+                          </div>
+                          <div className="home-studio-card-image">
+                            <Art src={image} alt="" visualId={visualId} />
+                          </div>
+                        </article>
+                      ),
+                    )}
+                  </div>
+                </section>
+                <section
+                  className="home-studio-request"
+                  aria-labelledby="home-request-title"
+                >
+                  <div>
+                    <h2 id="home-request-title">
+                      <VisualText textKey="ui:homeProductionTitle" />
+                    </h2>
+                    <p>
+                      <VisualText textKey="ui:homeProductionIntro" />
+                    </p>
+                  </div>
                   <Link className="button" href={requestLink("custom")}>
                     <VisualText textKey="ui:homeCustomAction" />
                   </Link>
-                </div>
+                </section>
               </div>
             </section>
           </>

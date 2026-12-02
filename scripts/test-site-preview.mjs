@@ -50,29 +50,39 @@ try {
       .evaluateAll((sections) =>
         sections.map((section) => section.querySelector("h1, h2")?.textContent),
       ),
+    ["Karbonfiber uygulama ve üretim", "Parçana özel karbonfiber"],
+  );
+  const studio = frame().locator("#main > .hero + .home-studio");
+  assert.deepEqual(
+    await studio.getByRole("heading", { level: 2 }).allTextContents(),
     [
-      "Karbonfiber uygulama ve üretim",
-      "Ne sunuyoruz?",
-      "Nasıl ilerliyoruz?",
-      "İstediğin parçayı üretelim",
+      "Parçana özel karbonfiber",
+      "Parçan için iki seçenek",
+      "Parçanı göster, birlikte planlayalım.",
     ],
   );
-  const cards = frame().locator(".home-service-card");
+  const images = studio.locator("img");
+  assert.equal(await images.count(), 3);
+  await images.evaluateAll((items) =>
+    Promise.all(items.map((image) => image.decode())),
+  );
+  const cards = studio.locator(".home-studio-card");
   assert.equal(await cards.count(), 2);
   const desktop = await cards.evaluateAll((items) =>
     items.map((item) => item.getBoundingClientRect().toJSON()),
   );
   assert.equal(desktop[0].width, desktop[1].width);
   assert.equal(desktop[0].top, desktop[1].top);
-  assert.equal(await frame().locator(".home-process ol > li").count(), 4);
   await frame().getByRole("button", { name: "Yöntemleri keşfet" }).click();
-  assert.ok(
-    await frame()
+  const methodsHasFocus = () =>
+    studio
       .locator("#hizmetler")
-      .evaluate((section) => document.activeElement === section),
-  );
-  await frame()
-    .locator(".home-custom")
+      .evaluate((section) => document.activeElement === section);
+  assert.ok(await methodsHasFocus());
+  await studio.getByRole("button", { name: "Özel üretimi incele" }).click();
+  assert.ok(await methodsHasFocus());
+  await studio
+    .locator(".home-studio-request")
     .getByRole("link", { name: "Talep oluştur" })
     .click();
   await frame().locator("#talep-formu form").waitFor();

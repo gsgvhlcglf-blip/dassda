@@ -37,13 +37,18 @@ const regions: [string, string, string][] = [
     "Ana sayfa · Yöntemleri keşfet düğmesi",
   ],
   [".hero", "home.hero", "Ana sayfa · Banner videosu"],
-  ["#hizmetler", "home.services", "Ana sayfa · Hizmetler"],
-  [".home-process", "home.process", "Ana sayfa · Süreç"],
   [
-    '.home-custom[aria-labelledby="home-request-title"]',
-    "home.request",
-    "Ana sayfa · Talep oluştur",
+    ".home-studio-photo",
+    "home.studio.photo",
+    "Ana sayfa · Karbon detay fotoğrafı",
   ],
+  [
+    ".home-studio-intro",
+    "home.studio.intro",
+    "Ana sayfa · Özel üretim tanıtımı",
+  ],
+  ["#hizmetler", "home.services", "Ana sayfa · Üretim yöntemleri"],
+  [".home-studio-request", "home.request", "Ana sayfa · Talep oluştur"],
   [
     ".quote-request:not(.home-custom)",
     "request.quote",

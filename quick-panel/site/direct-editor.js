@@ -124,6 +124,9 @@ function directValue(binding) {
           .sort((a, b) => a.position - b.position)[0]?.url || ""
       );
     const defaults = {
+      "home.studio.photo": "/images/home-editorial-detail.webp",
+      "home.studio.lamination": "/images/process-lamination.svg",
+      "home.studio.infusion": "/images/process-infusion.svg",
       "home.editorial.bike": "/images/home-editorial-bike.webp",
       "home.editorial.weave": "/images/home-editorial-weave.webp",
       "home.editorial.detail": "/images/home-editorial-detail.webp",

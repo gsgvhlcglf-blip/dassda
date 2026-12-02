@@ -102,12 +102,8 @@ try {
   await customer
     .getByRole("heading", { name: "İki sekmede aynı sonuç", exact: true })
     .waitFor();
-  assert.equal(await frame().locator("#main > section").count(), 4);
-  assert.equal(
-    await frame().locator(".home-photo-slot,.home-photo-grid").count(),
-    0,
-  );
-  assert.equal(await frame().locator(".home-service-card").count(), 2);
+  assert.equal(await frame().locator("#main > section").count(), 2);
+  assert.equal(await frame().locator(".home-studio-card").count(), 2);
   await frame().locator("#home-services-title span").click();
   await page.waitForFunction(
     () =>
@@ -127,8 +123,14 @@ try {
     await frame().locator("#home-services-title").innerText(),
     "Üretim yöntemlerimiz",
   );
+  await frame().locator('[data-visual-image="home.studio.photo"]').click();
+  await page
+    .locator(
+      '.site-direct-editor[data-edit-key="home.studio.photo"] #site-photo',
+    )
+    .waitFor({ state: "attached" });
   await customer.screenshot({
-    path: "/tmp/home-brand-desktop.png",
+    path: "/tmp/home-studio-desktop.png",
     fullPage: true,
   });
   await customer.setViewportSize({ width: 390, height: 844 });
@@ -138,18 +140,18 @@ try {
     ),
   );
   await customer.screenshot({
-    path: "/tmp/home-brand-mobile.png",
+    path: "/tmp/home-studio-mobile.png",
     fullPage: true,
   });
-  await customer.locator(".home-custom .button").click();
+  await customer
+    .locator(".home-studio-request")
+    .getByRole("link", { name: "Talep oluştur" })
+    .click();
   await customer.locator(".request-simple-form").waitFor();
   await customer.locator(".header-wordmark").click();
-  await customer.locator(".home-service-card").first().waitFor();
+  await customer.locator(".home-studio-card").first().waitFor();
   await customer.setViewportSize({ width: 1440, height: 1000 });
-  await customer
-    .locator('.site-header a[href="/motosikletler"]')
-    .first()
-    .click();
+  await customer.getByRole("link", { name: "Kataloğu aç" }).click();
   await customer.locator(".brand-card").filter({ hasText: "YAMAHA" }).click();
   await customer.locator(".model-card").filter({ hasText: "MT-25" }).click();
   await customer.getByRole("link", { name: "2022–2026", exact: true }).click();
@@ -195,7 +197,7 @@ try {
   assert.deepEqual(errors, []);
   await page.screenshot({ path: "/tmp/direct-editor.png", fullPage: true });
   console.log(
-    "PASS: homepage brand cards/custom request link, editable headings/reload/customer sync, direct editing, customer journey and cart persistence.",
+    "PASS: homepage studio and request link, editable headings/reload/customer sync, direct editing, customer journey and cart persistence.",
   );
 } finally {
   await browser.close();
