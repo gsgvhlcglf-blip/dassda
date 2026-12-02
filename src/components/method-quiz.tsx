@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type Ref } from "react";
 import {
   answerText,
   methodQuizQuestions,
+  optionText,
   questionHintText,
   questionText,
   toggleEnvironment,
@@ -270,7 +271,7 @@ export function MethodQuiz({ lang }: { lang: Lang }) {
                   "hint" in question ? "method-quiz-hint" : undefined
                 }
               >
-                {Object.keys(question.options).map((value) => (
+                {Object.keys(question.options).map((value, index) => (
                   <label className="method-quiz-option" key={value}>
                     <input
                       type={
@@ -299,8 +300,18 @@ export function MethodQuiz({ lang }: { lang: Lang }) {
                         )
                       }
                     />
+                    <span
+                      className="method-quiz-option-index"
+                      aria-hidden="true"
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                     <VisualText
-                      textKey={`ui:${answerText(question.name, value)}`}
+                      textKey={`ui:${optionText(question.name, value)}`}
+                    />
+                    <span
+                      className="method-quiz-option-mark"
+                      aria-hidden="true"
                     />
                   </label>
                 ))}

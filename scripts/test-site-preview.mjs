@@ -148,6 +148,16 @@ try {
   );
   assert.equal(await next.isDisabled(), true);
 
+  assert.ok(
+    await quiz
+      .getByRole("radio", { name: "Estetik görünüm", exact: true })
+      .isVisible(),
+  );
+  assert.deepEqual(
+    await quiz.locator(".method-quiz-option-index").allTextContents(),
+    ["01", "02", "03", "04", "05"],
+  );
+
   const selected = [
     ["purpose", "appearance"],
     ["load", "none"],

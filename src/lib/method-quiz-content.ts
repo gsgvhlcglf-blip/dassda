@@ -472,7 +472,210 @@ export const answerText = <
 export const questionHintText = <Name extends MethodQuestionName>(name: Name) =>
   `methodQuizHint_${name}` as const;
 
+const optionLabels = {
+  purpose: {
+    appearance: ["Estetik görünüm", "Aesthetic finish", "Эстетичный вид"],
+    sportLook: ["Sportif görünüm", "Sportier look", "Спортивный вид"],
+    weight: ["Ağırlık azaltma", "Weight reduction", "Снижение веса"],
+    performance: [
+      "Performans artışı",
+      "Improved performance",
+      "Улучшение характеристик",
+    ],
+    durability: ["Dayanıklılık", "Greater durability", "Долговечность"],
+  },
+  load: {
+    none: ["Yük taşımıyor", "No load", "Без нагрузки"],
+    light: ["Hafif yük", "Light load", "Небольшая нагрузка"],
+    high: [
+      "Sürekli veya yüksek yük",
+      "Continuous or heavy load",
+      "Постоянная или высокая нагрузка",
+    ],
+  },
+  safety: {
+    appearance: [
+      "Yalnızca görünümü etkiler",
+      "Affects appearance only",
+      "Влияет только на внешний вид",
+    ],
+    function: [
+      "Diğer parçaların çalışmasını etkileyebilir",
+      "May affect other parts",
+      "Может повлиять на работу других деталей",
+    ],
+    critical: [
+      "Sürüş veya kullanıcı güvenliğini doğrudan etkileyebilir",
+      "May directly affect rider or user safety",
+      "Может напрямую повлиять на безопасность",
+    ],
+  },
+  heat: {
+    ambient: ["Ortam sıcaklığı", "Ambient temperature", "Обычная температура"],
+    mild: [
+      "Güneş veya hafif motor ısısı",
+      "Sunlight or mild engine heat",
+      "Солнце или небольшой нагрев от двигателя",
+    ],
+    engine: [
+      "Motor yakınında belirgin ısı",
+      "Noticeable heat near the engine",
+      "Заметный нагрев возле двигателя",
+    ],
+    extreme: [
+      "Egzoz veya çok yüksek ısı",
+      "Exhaust or very high heat",
+      "Выхлоп или сильный нагрев",
+    ],
+  },
+  flex: {
+    rigid: ["Sert ve sabit", "Rigid and stable", "Жёсткая и стабильная"],
+    mild: ["Hafif esneme", "Slight flex", "Небольшой прогиб"],
+    marked: ["Belirgin esneme", "Noticeable flex", "Заметный прогиб"],
+    functional: [
+      "Çalışması için esnemesi gerekir",
+      "Flex is needed for it to work",
+      "Гибкость нужна для работы",
+    ],
+  },
+  impact: {
+    none: ["Darbe almıyor", "No impacts", "Без ударов"],
+    rare: [
+      "Nadiren küçük darbeler",
+      "Occasional minor impacts",
+      "Редкие небольшие удары",
+    ],
+    frequent: [
+      "Sık küçük darbeler",
+      "Frequent minor impacts",
+      "Частые небольшие удары",
+    ],
+    strong: [
+      "Güçlü veya tekrarlanan darbeler",
+      "Strong or repeated impacts",
+      "Сильные или повторяющиеся удары",
+    ],
+  },
+  environment: {
+    none: [
+      "Belirgin dış etken yok",
+      "No notable exposure",
+      "Нет заметных воздействий",
+    ],
+  },
+  original: {
+    coat: [
+      "Mevcut parçayı kaplamak",
+      "Coat the existing part",
+      "Покрыть исходную деталь",
+    ],
+    replace: [
+      "Yeni bir karbon parça üretmek",
+      "Make a new carbon part",
+      "Изготовить новую карбоновую деталь",
+    ],
+    retain: [
+      "Orijinali değiştirmeden saklamak",
+      "Keep the original unmodified",
+      "Сохранить оригинал без изменений",
+    ],
+    flexible: [
+      "Yöntem fark etmez",
+      "Open to either method",
+      "Подходит любой метод",
+    ],
+  },
+  weight: {
+    irrelevant: [
+      "Ağırlık önemli değil",
+      "Weight doesn’t matter",
+      "Вес не важен",
+    ],
+    limitGain: [
+      "Ağırlık artışını sınırlamak",
+      "Limit added weight",
+      "Ограничить увеличение веса",
+    ],
+    reduce: [
+      "Mevcut parçadan daha hafif",
+      "Lighter than the original",
+      "Легче исходной детали",
+    ],
+    minimum: [
+      "Mümkün olan en düşük ağırlık",
+      "Lowest possible weight",
+      "Минимально возможный вес",
+    ],
+  },
+  mounts: {
+    simple: ["Basit bağlantılar", "Simple mounts", "Простые крепления"],
+    multiple: [
+      "Birden fazla bağlantı noktası",
+      "Several mounting points",
+      "Несколько точек крепления",
+    ],
+    complex: [
+      "Karmaşık ayaklar ve klipsler",
+      "Intricate tabs and clips",
+      "Сложные выступы и клипсы",
+    ],
+    exact: [
+      "Hassas montaj aynen korunmalı",
+      "Precise fit must be preserved",
+      "Точная посадка должна сохраниться",
+    ],
+  },
+  clearance: {
+    enough: ["Yeterli boşluk var", "Enough clearance", "Достаточный зазор"],
+    tight: [
+      "Bazı bölgelerde boşluk dar",
+      "Clearance is tight in places",
+      "Местами зазор мал",
+    ],
+    none: [
+      "Küçük bir kalınlık artışı bile montajı engelleyebilir",
+      "Even a small thickness increase may prevent fitting",
+      "Даже небольшое увеличение толщины может помешать монтажу",
+    ],
+  },
+  priority: {
+    economy: [
+      "En ekonomik çözüm",
+      "Lowest practical cost",
+      "Самое экономичное решение",
+    ],
+    balance: [
+      "Fiyat ve performans dengesi",
+      "Cost and performance balance",
+      "Баланс цены и характеристик",
+    ],
+    original: [
+      "Orijinal özellikleri korumak",
+      "Keep original characteristics",
+      "Сохранить исходные свойства",
+    ],
+    longevity: [
+      "Uzun vadeli kullanım",
+      "Long-term use",
+      "Длительная эксплуатация",
+    ],
+    technical: [
+      "En iyi teknik çözüm",
+      "Best technical solution",
+      "Лучшее техническое решение",
+    ],
+  },
+} satisfies {
+  [Name in MethodQuestionName]?: Partial<
+    Record<MethodAnswerValues[Name], QuizCopy>
+  >;
+};
+
+export const optionText = (name: MethodQuestionName, value: string) =>
+  `methodQuizOption_${name}_${value}` as const;
+
 type QuestionMessageKey =
+  | ReturnType<typeof optionText>
   | ReturnType<typeof questionText>
   | ReturnType<typeof questionHintText>
   | {
@@ -487,9 +690,16 @@ export const methodQuizQuestionMessages = Object.fromEntries(
     ...("hint" in question
       ? [[questionHintText(question.name), question.hint]]
       : []),
-    ...Object.entries(question.options).map(([value, copy]) => [
-      answerText(question.name, value),
-      copy,
+    ...Object.entries(question.options).flatMap(([value, copy]) => [
+      [answerText(question.name, value), copy],
+      [
+        optionText(question.name, value),
+        (
+          optionLabels as Partial<
+            Record<MethodQuestionName, Record<string, QuizCopy>>
+          >
+        )[question.name]?.[value] ?? copy,
+      ],
     ]),
   ]),
 ) as Record<QuestionMessageKey, QuizCopy>;
