@@ -3074,66 +3074,32 @@ body:has(.product-lightbox[open]) { overflow: hidden; }
 .home-studio-inner {
   max-width: 1680px;
   margin-inline: auto;
-  padding: clamp(36px, 5.2vw, 72px) var(--space) clamp(32px, 4.6vw, 64px);
+  padding: clamp(32px, 4.4vw, 64px) var(--space) clamp(32px, 4.6vw, 64px);
 }
 
 .home-studio-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-  align-items: center;
-  gap: clamp(24px, 4vw, 60px);
-  padding-bottom: clamp(28px, 3.8vw, 56px);
+  margin-bottom: clamp(20px, 2.5vw, 32px);
 }
 
-.home-studio-copy h2 {
-  max-width: 12ch;
-  font-size: clamp(38px, 4.8vw, 64px);
-  font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.055em;
-  overflow-wrap: anywhere;
-}
-
-.home-studio-copy p {
-  max-width: 38ch;
-  margin-top: 18px;
-  color: var(--studio-muted);
-  font-size: 1rem;
-  line-height: 1.6;
-}
-
-.home-studio-methods:focus-visible {
-  outline-color: var(--studio-accent);
-}
-
-.home-studio-photo,
-.home-studio-card-image {
-  position: relative;
-  overflow: hidden;
-  background: var(--panel2);
-}
-
-.home-studio-photo {
-  min-height: clamp(260px, 26vw, 410px);
-  border: 1px solid var(--line);
-}
-
-.home-studio-photo img {
-  object-fit: cover;
-  object-position: center 44%;
-}
-
-.home-studio-methods {
-  padding-top: clamp(24px, 3vw, 42px);
-  border-top: 1px solid var(--line);
-}
-
-.home-studio-methods h2 {
-  margin-bottom: 20px;
-  font-size: clamp(28px, 3.3vw, 48px);
+.home-studio-intro h2 {
+  font-size: clamp(1.875rem, 3.3vw, 2.75rem);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+.home-studio-intro p {
+  max-width: 65ch;
+  margin-top: 10px;
+  color: var(--studio-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.home-studio:focus-visible {
+  outline-color: var(--studio-accent);
 }
 
 .home-studio-grid {
@@ -3175,6 +3141,8 @@ body:has(.product-lightbox[open]) { overflow: hidden; }
 }
 
 .home-studio-card-image {
+  position: relative;
+  overflow: hidden;
   flex: none;
   aspect-ratio: 2 / 1;
   background: #14181b;
@@ -3192,20 +3160,7 @@ body:has(.product-lightbox[open]) { overflow: hidden; }
 }
 
 @media (max-width: 767px) {
-  .home-studio-inner {
-    padding-block: 32px;
-  }
-
-  .home-studio-intro,
   .home-studio-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .home-studio-intro {
-    padding-bottom: 26px;
-  }
-
-  .home-studio-photo {
-    min-height: clamp(210px, 57vw, 300px);
   }
 }

@@ -50,17 +50,19 @@ try {
       .evaluateAll((sections) =>
         sections.map((section) => section.querySelector("h1, h2")?.textContent),
       ),
-    [
-      "Karbonfiber uygulama ve üretim",
-      "Parçana özel karbonfiber",
-      "Ürününü bulamadın mı?",
-    ],
+    ["Karbonfiber uygulama ve üretim", "Özel üretim", "Ürününü bulamadın mı?"],
   );
-  const studio = frame().locator("#main > .hero + .home-studio");
+  const studio = frame().locator("#main > .hero + .home-studio#hizmetler");
   assert.deepEqual(
     await studio.getByRole("heading", { level: 2 }).allTextContents(),
-    ["Parçana özel karbonfiber", "Parçan için iki seçenek"],
+    ["Özel üretim"],
   );
+  const intro = studio.locator(".home-studio-intro");
+  assert.equal(
+    await intro.locator("p").innerText(),
+    "Elindeki parçaya karbonfiber uyguluyoruz veya kalıptan yeni bir parça üretiyoruz.",
+  );
+  assert.equal(await intro.locator("img, video").count(), 0);
   assert.ok(
     await studio.evaluate(
       (section) =>
@@ -69,7 +71,7 @@ try {
     ),
   );
   const images = studio.locator("img");
-  assert.equal(await images.count(), 3);
+  assert.equal(await images.count(), 2);
   await images.evaluateAll((items) =>
     Promise.all(items.map((image) => image.decode())),
   );
@@ -101,11 +103,9 @@ try {
   assert.equal(desktop[0].top, desktop[1].top);
   await assertLandscapeCardImages();
   await frame().getByRole("button", { name: "Yöntemleri keşfet" }).click();
-  const methodsHasFocus = () =>
-    studio
-      .locator("#hizmetler")
-      .evaluate((section) => document.activeElement === section);
-  assert.ok(await methodsHasFocus());
+  assert.ok(
+    await studio.evaluate((section) => document.activeElement === section),
+  );
   const request = frame().locator(
     "#main > .home-studio + .home-custom.quote-request",
   );
