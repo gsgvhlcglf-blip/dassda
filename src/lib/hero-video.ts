@@ -4,6 +4,7 @@ export type HeroVideoAsset = {
   name: string;
   mime: "video/mp4" | "video/webm";
   size: number;
+  disabled?: boolean;
 };
 const databaseName = "kuzmin-public-video-assets-v1";
 async function database() {

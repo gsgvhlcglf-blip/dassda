@@ -78,6 +78,22 @@ test("studio and banner videos survive design validation independently", () => {
     validateDesign({ ...design, studioVideo: null }).heroVideo,
     heroVideo,
   );
+  for (const disabled of [true, false]) {
+    const video = { ...studioVideo, disabled };
+    const roundTrip = validateDesign(
+      JSON.parse(JSON.stringify({ ...design, studioVideo: video })),
+    );
+    assert.deepEqual(roundTrip.studioVideo, video);
+    assert.deepEqual(roundTrip.heroVideo, heroVideo);
+  }
+  assert.throws(
+    () =>
+      validateDesign({
+        ...design,
+        studioVideo: { ...studioVideo, disabled: "true" },
+      }),
+    /gösterim ayarı geçersiz/,
+  );
   assert.throws(
     () =>
       validateDesign({

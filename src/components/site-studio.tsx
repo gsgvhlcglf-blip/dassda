@@ -251,6 +251,7 @@ export function SiteStudio({
               value={data.snapshot.design[field]}
               busy={busy === field}
               disabled={busy !== null}
+              allowToggle={field === "studioVideo"}
               onBusyChange={(saving) => setBusy(saving ? field : null)}
               onSave={(video) => saveVideo(field, video)}
             />

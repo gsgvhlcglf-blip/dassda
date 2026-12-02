@@ -490,9 +490,13 @@ function videoEditorHTML(key) {
   const slot = videoSlots.get(key);
   if (!slot) return "";
   const video = siteDesign[slot.field];
+  const studioVideo = slot.field === "studioVideo" ? video : undefined;
   const pending = pendingVideoUploads.has(key);
   const disabled = pending ? " disabled" : "";
-  return `<div class="site-video-controls"><label class="site-upload-label">${key === "home.hero" ? "Video yükle" : slot.label + " yükle"}<input id="${slot.inputId}" data-video-key="${key}" type="file" accept="video/mp4,video/webm" aria-label="${slot.label} yükle"${disabled}></label><p>MP4 / WebM · En fazla 50 MB · Sessiz ve döngüde oynatılır.</p>${pending ? '<p role="status">Video kaydediliyor…</p>' : ""}${video ? `<p>${esc(video.name)}</p><button type="button" class="button secondary" data-action="site-video-remove" data-video-key="${key}"${disabled}>${slot.removeLabel}</button>` : ""}</div>`;
+  const studioControls = studioVideo
+    ? `${studioVideo.disabled ? '<p role="status">Video devre dışı. Fotoğraf gösteriliyor.</p>' : ""}<button type="button" class="button secondary" data-action="site-studio-video-toggle" data-video-key="${key}"${disabled}>${studioVideo.disabled ? "Videoyu etkinleştir" : "Videoyu devre dışı bırak"}</button>`
+    : "";
+  return `<div class="site-video-controls"><label class="site-upload-label">${key === "home.hero" ? "Video yükle" : slot.label + " yükle"}<input id="${slot.inputId}" data-video-key="${key}" type="file" accept="video/mp4,video/webm" aria-label="${slot.label} yükle"${disabled}></label><p>MP4 / WebM · En fazla 50 MB · Sessiz ve döngüde oynatılır.</p>${pending ? '<p role="status">Video kaydediliyor…</p>' : ""}${video ? `<p>${esc(video.name)}</p>${studioControls}<button type="button" class="button secondary" data-action="site-video-remove" data-video-key="${key}"${disabled}>${slot.removeLabel}</button>` : ""}</div>`;
 }
 function saveVideoDraft(field, video) {
   const design = validateDesign({ ...siteDesign, [field]: video });
@@ -507,11 +511,13 @@ document.addEventListener("change", async (event) => {
   if (!slot || target.id !== slot.inputId || pendingVideoUploads.has(key)) return;
   const file = target.files?.[0];
   if (!file) return;
+  const keepDisabled =
+    slot.field === "studioVideo" && siteDesign.studioVideo?.disabled === true;
   pendingVideoUploads.add(key);
   try {
     if (siteSelection?.binding?.key === key) paintSiteInspector();
     const video = await KZ_VERSIONS.saveBrowserVideo(file);
-    saveVideoDraft(slot.field, video);
+    saveVideoDraft(slot.field, keepDisabled ? { ...video, disabled: true } : video);
     toast(slot.label + " kaydedildi.");
   } catch (error) {
     toast(error.message);
@@ -521,11 +527,21 @@ document.addEventListener("change", async (event) => {
   }
 });
 document.addEventListener("click", (event) => {
-  const key = event.target.closest('[data-action="site-video-remove"]')
-    ?.dataset.videoKey;
+  const button = event.target.closest(
+    '[data-action="site-video-remove"], [data-action="site-studio-video-toggle"]',
+  );
+  const key = button?.dataset.videoKey;
   const slot = videoSlots.get(key);
   if (!slot || pendingVideoUploads.has(key)) return;
   try {
+    if (button.dataset.action === "site-studio-video-toggle") {
+      const video = siteDesign.studioVideo;
+      if (slot.field !== "studioVideo" || !video) return;
+      saveVideoDraft(slot.field, { ...video, disabled: !video.disabled });
+      paintSiteInspector();
+      $('[data-action="site-studio-video-toggle"]')?.focus({ preventScroll: true });
+      return;
+    }
     saveVideoDraft(slot.field, null);
     paintSiteInspector();
     toast(slot.label + " kaldırıldı.");

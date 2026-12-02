@@ -18,7 +18,8 @@ export function HomeVideo({
   const t = useVisualTranslate(lang);
   const design = useContext(VisualContext);
   const isStudio = placement === "studio";
-  const source = (isStudio ? design.studioVideo : design.heroVideo)?.src;
+  const asset = isStudio ? design.studioVideo : design.heroVideo;
+  const source = isStudio && asset?.disabled ? undefined : asset?.src;
   const [src, setSrc] = useState(""),
     [failed, setFailed] = useState(false),
     [playing, setPlaying] = useState(false);
@@ -59,7 +60,7 @@ export function HomeVideo({
     motion.addEventListener("change", apply);
     return () => motion.removeEventListener("change", apply);
   }, [src]);
-  if (!src || failed) return fallback;
+  if (!source || !src || failed) return fallback;
   const playbackLabel = isStudio
     ? t(playing ? "homeStudioVideoPause" : "homeStudioVideoPlay")
     : playing

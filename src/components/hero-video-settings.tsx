@@ -11,6 +11,7 @@ export function HeroVideoSettings({
   value,
   busy,
   disabled,
+  allowToggle = false,
   onBusyChange,
   onSave,
 }: {
@@ -19,6 +20,7 @@ export function HeroVideoSettings({
   value?: HeroVideoAsset;
   busy: boolean;
   disabled: boolean;
+  allowToggle?: boolean;
   onBusyChange: (busy: boolean) => void;
   onSave: (video: HeroVideoAsset | null) => Promise<void>;
 }) {
@@ -38,9 +40,22 @@ export function HeroVideoSettings({
       });
       const data = await response.json();
       if (!response.ok) throw Error(data.error || "Video yüklenemedi.");
-      await onSave(data);
+      await onSave(
+        allowToggle && value?.disabled ? { ...data, disabled: true } : data,
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Video kaydedilemedi.");
+    } finally {
+      onBusyChange(false);
+    }
+  }
+  async function saveVideoSetting(next: HeroVideoAsset | null) {
+    onBusyChange(true);
+    setError("");
+    try {
+      await onSave(next);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Kaydedilemedi.");
     } finally {
       onBusyChange(false);
     }
@@ -67,24 +82,31 @@ export function HeroVideoSettings({
       {value && (
         <>
           <p>{value.name}</p>
-          <button
-            type="button"
-            className="button secondary"
-            disabled={disabled}
-            onClick={async () => {
-              onBusyChange(true);
-              try {
-                await onSave(null);
-                setError("");
-              } catch (e) {
-                setError(e instanceof Error ? e.message : "Kaydedilemedi.");
-              } finally {
-                onBusyChange(false);
-              }
-            }}
-          >
-            Videoyu kaldır
-          </button>
+          {allowToggle && <p>Video devre dışıyken bölümde fotoğraf görünür.</p>}
+          <div className={allowToggle ? "flex flex-wrap gap-2" : undefined}>
+            {allowToggle && (
+              <button
+                type="button"
+                className="button secondary"
+                disabled={disabled}
+                onClick={() =>
+                  void saveVideoSetting({ ...value, disabled: !value.disabled })
+                }
+              >
+                {value.disabled
+                  ? "Videoyu etkinleştir"
+                  : "Videoyu devre dışı bırak"}
+              </button>
+            )}
+            <button
+              type="button"
+              className="button secondary"
+              disabled={disabled}
+              onClick={() => void saveVideoSetting(null)}
+            >
+              Videoyu kaldır
+            </button>
+          </div>
         </>
       )}
       {busy && <p role="status">Video kaydediliyor…</p>}

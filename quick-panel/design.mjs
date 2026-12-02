@@ -69,11 +69,15 @@ export function validateDesign(value) {
         (slot === "heroVideo" ? "Banner videosu" : "Özel üretim videosu") +
           " geçersiz. MP4/WebM ve en fazla 50 MB kullanın.",
       );
+    const disabled = slot === "studioVideo" ? video.disabled : undefined;
+    if (disabled !== undefined && typeof disabled !== "boolean")
+      throw Error("Özel üretim videosunun gösterim ayarı geçersiz.");
     result[slot] = {
       src: video.src,
       name: video.name,
       mime: video.mime,
       size: video.size,
+      ...(disabled !== undefined ? { disabled } : {}),
     };
   }
   for (const lang of ["tr", "en", "ru"]) {
