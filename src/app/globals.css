@@ -3175,12 +3175,14 @@ body:has(.product-lightbox[open]) { overflow: hidden; }
 }
 
 .home-studio-card-image {
+  flex: none;
   aspect-ratio: 2 / 1;
   background: #14181b;
 }
 
 .home-studio-card-image img {
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
 }
 
 @media (prefers-reduced-motion: reduce) {
