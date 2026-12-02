@@ -82,7 +82,9 @@ export function HeroVideoSettings({
       {value && (
         <>
           <p>{value.name}</p>
-          {allowToggle && <p>Video devre dışıyken bölümde fotoğraf görünür.</p>}
+          {allowToggle && (
+            <p>Video devre dışıyken bu alan müşterilere görünmez.</p>
+          )}
           <div className={allowToggle ? "flex flex-wrap gap-2" : undefined}>
             {allowToggle && (
               <button

@@ -77,10 +77,10 @@ const messages = {
     "We can apply carbon fibre to your existing part or make a new part from a mould.",
     "Нанесём карбон на вашу деталь или изготовим новую в форме.",
   ],
-  homeStudioPhotoAlt: [
-    "Karbonfiber yüzey detayı",
-    "Close-up of a carbon fibre surface",
-    "Карбоновая поверхность крупным планом",
+  homeStudioVideoEdit: [
+    "Özel üretim videosunu düzenle",
+    "Edit the custom production video",
+    "Редактировать видео об изготовлении на заказ",
   ],
   homeStudioVideo: [
     "Özel üretim videosu",

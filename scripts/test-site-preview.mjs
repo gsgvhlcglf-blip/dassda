@@ -68,8 +68,15 @@ try {
         getComputedStyle(document.body).backgroundColor,
     ),
   );
+  assert.equal(
+    await studio
+      .locator(".home-studio-intro img, .home-studio-intro video")
+      .count(),
+    0,
+  );
+  assert.equal(await studio.locator(".home-studio-video").isVisible(), false);
   const images = studio.locator("img");
-  assert.equal(await images.count(), 3);
+  assert.equal(await images.count(), 2);
   await images.evaluateAll((items) =>
     Promise.all(items.map((image) => image.decode())),
   );

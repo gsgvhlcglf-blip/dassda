@@ -26,7 +26,8 @@ const studioVideoFile = {
 };
 
 async function assertStudioPlayback(view) {
-  const video = view.locator(".home-studio-photo video");
+  await expect(view.locator(".home-studio-intro img")).toHaveCount(0);
+  const video = view.locator(".home-studio-video video");
   await video.scrollIntoViewIfNeeded();
   await expect
     .poll(() =>
@@ -38,9 +39,11 @@ async function assertStudioPlayback(view) {
     .toBe(true);
 }
 
-async function assertStudioPhoto(view) {
-  await expect(view.locator(".home-studio-photo img")).toBeVisible();
-  await expect(view.locator(".home-studio-photo video")).toHaveCount(0);
+async function assertStudioVideoHidden(view) {
+  await expect(
+    view.locator(".home-studio-intro img, .home-studio-intro video"),
+  ).toHaveCount(0);
+  await expect(view.locator(".home-studio-video")).toBeHidden();
 }
 
 try {
@@ -159,12 +162,19 @@ try {
     await frame().locator("#home-services-title").innerText(),
     "Üretim yöntemlerimiz",
   );
-  await frame().locator('[data-visual-image="home.studio.photo"]').click();
+  const studioVideoEditorButton = () =>
+    frame().getByRole("button", {
+      name: "Özel üretim videosunu düzenle",
+      exact: true,
+    });
+  await assertStudioVideoHidden(customer);
+  await studioVideoEditorButton().click();
   await page
     .locator(
-      '.site-direct-editor[data-edit-key="home.studio.photo"] #site-photo',
+      '.site-direct-editor[data-edit-key="home.studio.photo"] #site-studio-video',
     )
     .waitFor({ state: "attached" });
+  assert.equal(await page.locator("#site-photo").count(), 0);
   await page.locator("#site-studio-video").setInputFiles(studioVideoFile);
   await assertStudioPlayback(frame());
   await assertStudioPlayback(customer);
@@ -176,12 +186,12 @@ try {
   const { src: uploadedSrc } = await storedStudioVideo();
   assert.match(uploadedSrc, /^idb:/);
   assert.equal(await frame().locator(".hero video").count(), 0);
-  await frame().locator(".home-studio-photo").click();
+  await frame().locator(".home-studio-video").click();
   await page
     .getByRole("button", { name: "Videoyu devre dışı bırak", exact: true })
     .click();
-  await assertStudioPhoto(frame());
-  await assertStudioPhoto(customer);
+  await expect(studioVideoEditorButton()).toBeVisible();
+  await assertStudioVideoHidden(customer);
   const assertDisabledVideo = async () => {
     const { disabled, src } = await storedStudioVideo();
     assert.equal(disabled, true);
@@ -190,9 +200,9 @@ try {
   await assertDisabledVideo();
   await page.reload();
   await dismissCookies(frame());
-  await assertStudioPhoto(frame());
+  await expect(studioVideoEditorButton()).toBeVisible();
   await assertDisabledVideo();
-  await frame().locator(".home-studio-photo").click();
+  await studioVideoEditorButton().click();
   await page
     .getByRole("button", { name: "Videoyu etkinleştir", exact: true })
     .click();
@@ -201,12 +211,12 @@ try {
   const enabledVideo = await storedStudioVideo();
   assert.equal(enabledVideo.src, uploadedSrc);
   assert.notEqual(enabledVideo.disabled, true);
-  await frame().locator(".home-studio-photo").click();
+  await frame().locator(".home-studio-video").click();
   await page
     .getByRole("button", { name: "Özel üretim videosunu kaldır", exact: true })
     .click();
-  await assertStudioPhoto(frame());
-  await assertStudioPhoto(customer);
+  await expect(studioVideoEditorButton()).toBeVisible();
+  await assertStudioVideoHidden(customer);
   assert.equal((await storedStudioVideo())?.src, undefined);
   await customer.screenshot({
     path: "/tmp/home-studio-desktop.png",

@@ -38,9 +38,9 @@ const regions: [string, string, string][] = [
   ],
   [".hero", "home.hero", "Ana sayfa · Banner videosu"],
   [
-    ".home-studio-photo",
+    ".home-studio-video",
     "home.studio.photo",
-    "Ana sayfa · Karbon detay fotoğrafı",
+    "Ana sayfa · Özel üretim videosu",
   ],
   [
     ".home-studio-intro",

@@ -179,10 +179,6 @@ export function Storefront({
   const c = useMemo(() => publicCatalog(catalog), [catalog]);
   const lang = resolveStoreLanguage(requestedLang);
   const copy = useVisualCopy(lang);
-  const studioPhoto = useVisualImage(
-    "home.studio.photo",
-    "/images/home-editorial-detail.webp",
-  );
   const t = useVisualTranslate(lang),
     href = (path: string) => {
       const [pathname, search] = path.split("?");
@@ -961,14 +957,19 @@ export function Storefront({
                     </p>
                   </div>
                   <div
-                    className="home-studio-photo"
+                    className="home-studio-video"
                     data-visual-image="home.studio.photo"
                   >
                     <HomeVideo
                       placement="studio"
                       lang={lang}
                       fallback={
-                        <Art src={studioPhoto} alt={t("homeStudioPhotoAlt")} />
+                        <button
+                          className="button outline home-studio-video-edit"
+                          type="button"
+                        >
+                          {t("homeStudioVideoEdit")}
+                        </button>
                       }
                     />
                   </div>
