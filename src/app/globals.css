@@ -3103,47 +3103,6 @@ body:has(.product-lightbox[open]) { overflow: hidden; }
   line-height: 1.6;
 }
 
-.home-studio-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 22px;
-  margin-top: 23px;
-}
-
-.home-studio-actions .button.outline {
-  justify-content: center;
-  min-height: 48px;
-  padding: 12px 20px;
-  border-color: #62645f;
-  font-size: 0.875rem;
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-.home-studio-actions .button.outline:hover {
-  background: var(--panel2);
-  border-color: var(--text);
-}
-
-.home-studio-actions > a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: #858781;
-}
-
-.home-studio-actions > a:hover {
-  color: white;
-  text-decoration-color: currentColor;
-}
-
-.home-studio a:focus-visible,
-.home-studio button:focus-visible,
 .home-studio-methods:focus-visible {
   outline-color: var(--studio-accent);
 }
@@ -3185,15 +3144,13 @@ body:has(.product-lightbox[open]) { overflow: hidden; }
 }
 
 .home-studio-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 36%);
-  min-height: 154px;
+  display: flex;
+  flex-direction: column;
   background: var(--panel);
   border: 1px solid var(--line);
 }
 
 .home-studio-card-copy {
-  align-self: center;
   padding: clamp(16px, 1.7vw, 24px);
   overflow-wrap: anywhere;
 }
@@ -3219,6 +3176,7 @@ body:has(.product-lightbox[open]) { overflow: hidden; }
 }
 
 .home-studio-card-image {
+  aspect-ratio: 2 / 1;
   background: #14181b;
 }
 
@@ -3229,12 +3187,6 @@ body:has(.product-lightbox[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-}
-
-@media (max-width: 980px) {
-  .home-studio-card {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 32%);
   }
 }
 

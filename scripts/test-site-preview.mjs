@@ -75,18 +75,36 @@ try {
   );
   const cards = studio.locator(".home-studio-card");
   assert.equal(await cards.count(), 2);
+  async function assertLandscapeCardImages() {
+    const layouts = await cards.evaluateAll((items) =>
+      items.map((card) => ({
+        width: card.clientWidth,
+        image: card
+          .querySelector(".home-studio-card-image")
+          .getBoundingClientRect()
+          .toJSON(),
+        copyTop: card
+          .querySelector(".home-studio-card-copy")
+          .getBoundingClientRect().top,
+      })),
+    );
+    for (const { width, image, copyTop } of layouts) {
+      assert.ok(Math.abs(image.width - width) <= 1);
+      assert.ok(Math.abs(image.width - 2 * image.height) <= 1);
+      assert.ok(image.bottom <= copyTop);
+    }
+  }
   const desktop = await cards.evaluateAll((items) =>
     items.map((item) => item.getBoundingClientRect().toJSON()),
   );
   assert.equal(desktop[0].width, desktop[1].width);
   assert.equal(desktop[0].top, desktop[1].top);
+  await assertLandscapeCardImages();
   await frame().getByRole("button", { name: "Yöntemleri keşfet" }).click();
   const methodsHasFocus = () =>
     studio
       .locator("#hizmetler")
       .evaluate((section) => document.activeElement === section);
-  assert.ok(await methodsHasFocus());
-  await studio.getByRole("button", { name: "Özel üretimi incele" }).click();
   assert.ok(await methodsHasFocus());
   const request = frame().locator(
     "#main > .home-studio + .home-custom.quote-request",
@@ -167,6 +185,7 @@ try {
   assert.equal(mobile[0].width, mobile[1].width);
   assert.equal(mobile[0].left, mobile[1].left);
   assert.ok(mobile[0].bottom < mobile[1].top);
+  await assertLandscapeCardImages();
   await page.screenshot({
     path: "/tmp/site-preview-mobile.png",
     fullPage: true,

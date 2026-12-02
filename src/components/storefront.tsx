@@ -955,18 +955,6 @@ export function Storefront({
                     <p>
                       <VisualText textKey="ui:homeStudioIntro" />
                     </p>
-                    <div className="home-studio-actions">
-                      <button
-                        className="button outline"
-                        type="button"
-                        onClick={scrollToHomeServices}
-                      >
-                        <VisualText textKey="ui:homeStudioExplore" />
-                      </button>
-                      <Link href={href("/motosikletler")}>
-                        <VisualText textKey="ui:homeStudioCatalog" />
-                      </Link>
-                    </div>
                   </div>
                   <div className="home-studio-photo">
                     <Art
@@ -989,6 +977,9 @@ export function Storefront({
                     {homeServices.map(
                       ({ label, title, description, image, visualId }) => (
                         <article className="home-studio-card" key={label}>
+                          <div className="home-studio-card-image">
+                            <Art src={image} alt="" visualId={visualId} />
+                          </div>
                           <div className="home-studio-card-copy">
                             <p className="home-studio-label">
                               <VisualText textKey={`ui:${label}`} />
@@ -999,9 +990,6 @@ export function Storefront({
                             <p>
                               <VisualText textKey={`ui:${description}`} />
                             </p>
-                          </div>
-                          <div className="home-studio-card-image">
-                            <Art src={image} alt="" visualId={visualId} />
                           </div>
                         </article>
                       ),

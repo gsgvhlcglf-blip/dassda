@@ -151,7 +151,7 @@ try {
   await customer.locator(".header-wordmark").click();
   await customer.locator(".home-studio-card").first().waitFor();
   await customer.setViewportSize({ width: 1440, height: 1000 });
-  await customer.getByRole("link", { name: "Kataloğu aç" }).click();
+  await customer.locator(".site-header a[href='/motosikletler']").click();
   await customer.locator(".brand-card").filter({ hasText: "YAMAHA" }).click();
   await customer.locator(".model-card").filter({ hasText: "MT-25" }).click();
   await customer.getByRole("link", { name: "2022–2026", exact: true }).click();

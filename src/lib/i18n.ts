@@ -77,12 +77,6 @@ const messages = {
     "We can apply carbon fibre to your existing part or make a new part from a mould.",
     "Нанесём карбон на вашу деталь или изготовим новую в форме.",
   ],
-  homeStudioExplore: [
-    "Özel üretimi incele",
-    "Explore custom production",
-    "Посмотреть варианты изготовления",
-  ],
-  homeStudioCatalog: ["Kataloğu aç", "Open the catalogue", "Открыть каталог"],
   homeStudioPhotoAlt: [
     "Karbonfiber yüzey detayı",
     "Close-up of a carbon fibre surface",
