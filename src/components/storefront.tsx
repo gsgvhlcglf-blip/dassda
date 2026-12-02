@@ -71,6 +71,7 @@ const legacyHomeTitles = {
 
 const homeServices = [
   {
+    method: "lamination",
     label: "homeLamination",
     title: "homeLaminationSubtitle",
     description: "homeLaminationDescription",
@@ -78,6 +79,7 @@ const homeServices = [
     visualId: "home.studio.lamination",
   },
   {
+    method: "infusion",
     label: "homeInfusion",
     title: "homeInfusionSubtitle",
     description: "homeInfusionDescription",
@@ -988,7 +990,7 @@ export function Storefront({
                     )}
                   </div>
                 </section>
-                <MethodQuiz />
+                <MethodQuiz methods={homeServices} lang={lang} />
               </div>
             </section>
             <QuoteRequest home lang={lang} />

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Catalog } from "./types";
+import { isMethodQuizReviewSource } from "./method-quiz-transfer";
 
 export const requestStages = {
   demand: {
@@ -178,7 +179,9 @@ export const publicRequestSchema = requestSchema
     "Karbon görünümünü seçin.",
   )
   .refine(
-    (v) => v.manufacturing_method !== "unspecified",
+    (v) =>
+      v.manufacturing_method !== "unspecified" ||
+      (v.kind === "custom" && isMethodQuizReviewSource(v.source_path)),
     "Üretim yöntemini seçin.",
   )
   .refine((v) => !!v.email, "E-posta adresinizi girin.")
@@ -334,7 +337,8 @@ export function newWorkRequest(
     snapshot,
     technical_review:
       input.kind === "custom" &&
-      ["unspecified", "unavailable", "discuss"].includes(input.original),
+      (["unspecified", "unavailable", "discuss"].includes(input.original) ||
+        isMethodQuizReviewSource(input.source_path)),
     operations: {
       owner: "unknown",
       shipping_authorized: false,

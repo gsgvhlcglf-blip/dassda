@@ -45,6 +45,11 @@ function approved(): RequestTerms {
   }
   return t;
 }
+import {
+  methodQuizToken,
+  readMethodQuiz,
+} from "../src/lib/method-quiz-transfer";
+
 test("CRM and analytics derive the same saved requests, free motorcycles and production choices without contact details", () => {
   const now = Date.now();
   const a = newWorkRequest(
@@ -517,4 +522,50 @@ test("PostgreSQL enquiries are private, service-only writes are idempotent and r
   } finally {
     await db.close();
   }
+});
+
+test("a complete adviser review can request a quote without choosing a production method", () => {
+  const answers = {
+    load: "yes",
+    heat: "no",
+    purpose: "sport",
+    target: "existing",
+    flex: "no",
+    reference: "yes",
+  } as const;
+  const token = methodQuizToken(answers);
+  const consultation = readMethodQuiz(token);
+  assert.equal(consultation?.result.method, "review");
+  assert.equal(consultation?.answers.reference, undefined);
+  assert.equal(readMethodQuiz(methodQuizToken({ load: "yes" })), null);
+  const enquiry = {
+    ...input(),
+    material: "twill",
+    manufacturing_method: "unspecified",
+    phone: "+905550001122",
+    source_path: "/?" + new URLSearchParams({ methodQuiz: token }),
+    note: "Üretim danışmanı yanıtları",
+  };
+  const accepted = publicRequestSchema.parse(enquiry);
+  assert.equal(accepted.manufacturing_method, "unspecified");
+  assert.equal(accepted.note, enquiry.note);
+  assert.ok(
+    newWorkRequest(
+      { ...accepted, original: "can_ship" },
+      seed,
+      blankTerms,
+      null,
+    ).technical_review,
+  );
+  assert.equal(
+    publicRequestSchema.safeParse({ ...enquiry, kind: "demand" }).success,
+    false,
+  );
+  assert.equal(
+    publicRequestSchema.safeParse({
+      ...enquiry,
+      source_path: "/?methodQuiz=invalid",
+    }).success,
+    false,
+  );
 });

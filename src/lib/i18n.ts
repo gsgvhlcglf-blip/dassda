@@ -109,6 +109,65 @@ const messages = {
     "Which method should you choose?",
     "Какой метод вам выбрать?",
   ],
+  methodQuizIntro: [
+    "Parçanın kullanımını ve beklentini anlat. Yanıtlarına göre uygun üretim yöntemini birlikte değerlendirelim.",
+    "Tell us how you’ll use the part and what you want to achieve. We’ll use your answers to suggest a production method.",
+    "Расскажите о назначении детали и ваших ожиданиях. По ответам подберём способ изготовления.",
+  ],
+  methodQuizStart: [
+    "Sana uygun yöntemi keşfet",
+    "Find the right method for you",
+    "Найти подходящий метод",
+  ],
+  methodQuizStep: ["Soru", "Question", "Вопрос"],
+  methodQuizBack: ["Geri", "Back", "Назад"],
+  methodQuizNext: ["Devam et", "Continue", "Продолжить"],
+  methodQuizRestart: ["Yeniden başla", "Start again", "Начать заново"],
+  methodQuizQuote: [
+    "Parçan için teklif al",
+    "Get a quote for your part",
+    "Запросить расчёт стоимости",
+  ],
+  methodQuizReasonHeading: [
+    "Kararın gerekçeleri",
+    "Why this method",
+    "Обоснование решения",
+  ],
+  methodQuizConditionsTitle: [
+    "Yük ve ısı koşulları",
+    "Load and heat conditions",
+    "Нагрузка и температура",
+  ],
+  methodQuizConditions: [
+    "Taşıyıcı görev veya ısıya maruz kalma belirtmediğin için değerlendirmeye seçtiğin üretim hedefiyle başlayabiliriz.",
+    "You indicated no load or heat exposure, so we can start by evaluating your production goal.",
+    "Поскольку нагрузка и нагрев не указаны, оценку можно начать с вашей цели.",
+  ],
+  methodQuizAlternativeTitle: [
+    "Alternatif yöntem",
+    "Alternative method",
+    "Альтернативный метод",
+  ],
+  methodQuizAlternativeInfusion: [
+    "Vakum infüzyon, kalıptan ayrı bir parça üretmek için kullanılır. Senin hedefin mevcut gövdeyi koruyarak yüzeyini değiştirmek.",
+    "Vacuum infusion makes a separate part from a mould. Your goal is to keep the existing body and change its surface.",
+    "Вакуумная инфузия позволяет изготовить отдельную деталь в форме. Ваша цель — сохранить основу и обновить поверхность.",
+  ],
+  methodQuizAlternativeLamination: [
+    "Laminasyon mevcut parçanın yüzeyine uygulanır. Senin hedefin ayrı bir gövde üretmek, bunun için kalıp ihtiyacını değerlendiriyoruz.",
+    "Lamination is applied to the surface of an existing part. Since you want a separate part, we’ll assess what mould it needs.",
+    "Ламинирование выполняют на исходной детали. Вы хотите отдельную деталь, поэтому оценим требования к форме.",
+  ],
+  methodQuizAlternativeReview: [
+    "Laminasyon ve vakum infüzyon seçeneklerini parçanın geometrisi ve işaretlediğin kullanım koşulları incelendikten sonra karşılaştırabiliriz.",
+    "We can compare lamination and vacuum infusion after assessing the geometry and the conditions you selected.",
+    "Сравним ламинирование и вакуумную инфузию после оценки геометрии и указанных условий.",
+  ],
+  methodQuizTransferred: [
+    "Üretim danışmanı yanıtların aktarıldı",
+    "Your production adviser answers were transferred",
+    "Ваши ответы переданы в заявку",
+  ],
   methodQuizLoad: [
     "Parça yük taşıyacak mı veya sürüş güvenliğini etkiliyor mu?",
     "Will the part carry a load or affect riding safety?",
@@ -229,11 +288,6 @@ const messages = {
     "Kalıp hazırlığı için numune veya ölçülü çizim seçeneklerini birlikte netleştirelim.",
     "Let's work out what sample or dimensioned drawing we can use to prepare a mould.",
     "Уточним, какой образец или чертёж с размерами можно использовать для подготовки формы.",
-  ],
-  methodQuizShareDetails: [
-    "Aşağıdaki talep bölümünde parçanın fotoğrafını ve varsa ölçülerini paylaş.",
-    "Share a photo and any measurements in the request section below.",
-    "В разделе заявки ниже приложите фото детали и укажите размеры, если они есть.",
   ],
   homeChooseBrand: ["Markanı seç.", "Choose your brand.", "Выберите марку."],
   homeCustomTitle: [
