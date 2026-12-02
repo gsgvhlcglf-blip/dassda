@@ -1,5 +1,5 @@
 import { dismissCookies } from "./test-cookie-helper.mjs";
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const browser = await chromium.launch({
@@ -7,13 +7,42 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
 });
 const key = "kuzmin.workspace.gsgvhlcglf-blip.dassda.v1";
-// A studio video reference saved in the design by an older panel version.
-const legacyStudioVideo = {
-  src: "idb:43c680bf-3c3a-4999-a16d-0f2e02fb284e",
+// A half-second VP8 clip encoded with ffmpeg for upload and playback checks.
+const studioVideoFile = {
   name: "ornek-ozel-uretim.webm",
-  mime: "video/webm",
-  size: 571,
+  mimeType: "video/webm",
+  buffer: Buffer.from(
+    "GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAILEU2bdLpNu4tTq4QVSalmU6yBoU" +
+      "27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEjTbuMU6uEHFO7a1OsggH17AEAAAAAAABZAAAAAAAAAAAAAAAAAAAA" +
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+      "AAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuNy4xMDNXQYxMYXZmNjEuNy4xMDNEiYhAf0AAAAAAABZUrmvIrgEA" +
+      "AAAAAAA/14EBc8WI9oMhdOuVJdacgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4QO5rKA4JCwgRi6gRCagQJVsIRVuY" +
+      "EBElTDZ/tzc59jwIBnyJlFo4dFTkNPREVSRIeMTGF2ZjYxLjcuMTAzc3PWY8CLY8WI9oMhdOuVJdZnyKFFo4dFTkNP" +
+      "REVSRIeUTGF2YzYxLjE5LjEwMSBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAwLjUwMDAwMDAwMAAfQ7Z1ze" +
+      "eBAKOrgQAAgFACAJ0BKhgAEAAARwiFhYiZhIgCAgJ081TCCAD+/uJP9cyzOFefAKObgQD6ANEBAAUQrAAYDNDNWNuU" +
+      "cCgg/vCZrwuAHFO7a5G7j7OBALeK94EB8YIBo/CBAw==",
+    "base64",
+  ),
 };
+
+async function assertStudioPlayback(view) {
+  const video = view.locator(".home-studio-photo video");
+  await video.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      video.evaluate(
+        (element) =>
+          element.currentSrc.startsWith("blob:") && element.readyState >= 2,
+      ),
+    )
+    .toBe(true);
+}
+
+async function assertStudioPhoto(view) {
+  await expect(view.locator(".home-studio-photo img")).toBeVisible();
+  await expect(view.locator(".home-studio-photo video")).toHaveCount(0);
+}
+
 try {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
@@ -39,17 +68,6 @@ try {
       });
     });
   }
-  await page.addInitScript(
-    ({ key, studioVideo }) => {
-      if (window !== window.top || localStorage.getItem(key + ".design"))
-        return;
-      localStorage.setItem(
-        key + ".design",
-        JSON.stringify({ texts: {}, images: {}, studioVideo }),
-      );
-    },
-    { key, studioVideo: legacyStudioVideo },
-  );
   await page.goto(
     process.env.TEST_PROVIDER
       ? "https://htmlpreview.github.io/?https://raw.githubusercontent.com/gsgvhlcglf-blip/dassda/main/docs/panel.html"
@@ -127,7 +145,7 @@ try {
     () =>
       document
         .querySelector(".site-direct-editor")
-        ?.getAttribute("data-edit-key") === "ui:homeStudioTitle",
+        ?.getAttribute("data-edit-key") === "ui:homeServices",
   );
   await page.getByLabel("Seçili metni düzenle").fill("Üretim yöntemlerimiz");
   await customer
@@ -141,19 +159,55 @@ try {
     await frame().locator("#home-services-title").innerText(),
     "Üretim yöntemlerimiz",
   );
-  const savedStudioVideo = await page.evaluate(
-    (key) => JSON.parse(localStorage.getItem(key + ".design"))?.studioVideo,
-    key,
-  );
-  assert.deepEqual(savedStudioVideo, legacyStudioVideo);
-  assert.equal(
-    await frame().locator(".home-studio-intro :is(img, video)").count(),
-    0,
-  );
-  assert.equal(
-    await customer.locator(".home-studio-intro :is(img, video)").count(),
-    0,
-  );
+  await frame().locator('[data-visual-image="home.studio.photo"]').click();
+  await page
+    .locator(
+      '.site-direct-editor[data-edit-key="home.studio.photo"] #site-photo',
+    )
+    .waitFor({ state: "attached" });
+  await page.locator("#site-studio-video").setInputFiles(studioVideoFile);
+  await assertStudioPlayback(frame());
+  await assertStudioPlayback(customer);
+  const storedStudioVideo = () =>
+    page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key + ".design"))?.studioVideo,
+      key,
+    );
+  const { src: uploadedSrc } = await storedStudioVideo();
+  assert.match(uploadedSrc, /^idb:/);
+  assert.equal(await frame().locator(".hero video").count(), 0);
+  await frame().locator(".home-studio-photo").click();
+  await page
+    .getByRole("button", { name: "Videoyu devre dışı bırak", exact: true })
+    .click();
+  await assertStudioPhoto(frame());
+  await assertStudioPhoto(customer);
+  const assertDisabledVideo = async () => {
+    const { disabled, src } = await storedStudioVideo();
+    assert.equal(disabled, true);
+    assert.equal(src, uploadedSrc);
+  };
+  await assertDisabledVideo();
+  await page.reload();
+  await dismissCookies(frame());
+  await assertStudioPhoto(frame());
+  await assertDisabledVideo();
+  await frame().locator(".home-studio-photo").click();
+  await page
+    .getByRole("button", { name: "Videoyu etkinleştir", exact: true })
+    .click();
+  await assertStudioPlayback(frame());
+  await assertStudioPlayback(customer);
+  const enabledVideo = await storedStudioVideo();
+  assert.equal(enabledVideo.src, uploadedSrc);
+  assert.notEqual(enabledVideo.disabled, true);
+  await frame().locator(".home-studio-photo").click();
+  await page
+    .getByRole("button", { name: "Özel üretim videosunu kaldır", exact: true })
+    .click();
+  await assertStudioPhoto(frame());
+  await assertStudioPhoto(customer);
+  assert.equal((await storedStudioVideo())?.src, undefined);
   await customer.screenshot({
     path: "/tmp/home-studio-desktop.png",
     fullPage: true,

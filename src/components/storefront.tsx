@@ -179,6 +179,10 @@ export function Storefront({
   const c = useMemo(() => publicCatalog(catalog), [catalog]);
   const lang = resolveStoreLanguage(requestedLang);
   const copy = useVisualCopy(lang);
+  const studioPhoto = useVisualImage(
+    "home.studio.photo",
+    "/images/home-editorial-detail.webp",
+  );
   const t = useVisualTranslate(lang),
     href = (path: string) => {
       const [pathname, search] = path.split("?");
@@ -944,41 +948,63 @@ export function Storefront({
             </section>
             <section
               className="home-studio"
-              id="hizmetler"
-              aria-labelledby="home-services-title"
-              tabIndex={-1}
+              aria-labelledby="home-studio-title"
             >
               <div className="home-studio-inner">
-                <header className="home-studio-intro">
-                  <h2 id="home-services-title">
-                    <VisualText textKey="ui:homeStudioTitle" />
-                  </h2>
-                  <p>
-                    <VisualText textKey="ui:homeStudioIntro" />
-                  </p>
-                </header>
-                <div className="home-studio-grid">
-                  {homeServices.map(
-                    ({ label, title, description, image, visualId }) => (
-                      <article className="home-studio-card" key={label}>
-                        <div className="home-studio-card-image">
-                          <Art src={image} alt="" visualId={visualId} />
-                        </div>
-                        <div className="home-studio-card-copy">
-                          <p className="home-studio-label">
-                            <VisualText textKey={`ui:${label}`} />
-                          </p>
-                          <h3>
-                            <VisualText textKey={`ui:${title}`} />
-                          </h3>
-                          <p>
-                            <VisualText textKey={`ui:${description}`} />
-                          </p>
-                        </div>
-                      </article>
-                    ),
-                  )}
+                <div className="home-studio-intro">
+                  <div className="home-studio-copy">
+                    <h2 id="home-studio-title">
+                      <VisualText textKey="ui:homeStudioTitle" />
+                    </h2>
+                    <p>
+                      <VisualText textKey="ui:homeStudioIntro" />
+                    </p>
+                  </div>
+                  <div
+                    className="home-studio-photo"
+                    data-visual-image="home.studio.photo"
+                  >
+                    <HomeVideo
+                      placement="studio"
+                      lang={lang}
+                      fallback={
+                        <Art src={studioPhoto} alt={t("homeStudioPhotoAlt")} />
+                      }
+                    />
+                  </div>
                 </div>
+                <section
+                  className="home-studio-methods"
+                  id="hizmetler"
+                  aria-labelledby="home-services-title"
+                  tabIndex={-1}
+                >
+                  <h2 id="home-services-title">
+                    <VisualText textKey="ui:homeServices" />
+                  </h2>
+                  <div className="home-studio-grid">
+                    {homeServices.map(
+                      ({ label, title, description, image, visualId }) => (
+                        <article className="home-studio-card" key={label}>
+                          <div className="home-studio-card-image">
+                            <Art src={image} alt="" visualId={visualId} />
+                          </div>
+                          <div className="home-studio-card-copy">
+                            <p className="home-studio-label">
+                              <VisualText textKey={`ui:${label}`} />
+                            </p>
+                            <h3>
+                              <VisualText textKey={`ui:${title}`} />
+                            </h3>
+                            <p>
+                              <VisualText textKey={`ui:${description}`} />
+                            </p>
+                          </div>
+                        </article>
+                      ),
+                    )}
+                  </div>
+                </section>
               </div>
             </section>
             <QuoteRequest home lang={lang} />

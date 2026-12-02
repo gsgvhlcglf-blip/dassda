@@ -68,14 +68,19 @@ const messages = {
     "Посмотреть методы",
   ],
   homeStudioTitle: [
-    "Özel üretim",
-    "Custom production",
-    "Изготовление на заказ",
+    "Parçana özel karbonfiber",
+    "Carbon fibre for your part",
+    "Карбон для вашей детали",
   ],
   homeStudioIntro: [
-    "Elindeki parçaya karbonfiber uyguluyoruz veya kalıptan yeni bir parça üretiyoruz.",
-    "We apply carbon fibre to your existing part or make a new part from a mould.",
-    "Наносим углеволокно на вашу деталь или изготавливаем новую в форме.",
+    "Elindeki parçaya karbon uygulayalım veya kalıptan yeni bir parça üretelim.",
+    "We can apply carbon fibre to your existing part or make a new part from a mould.",
+    "Нанесём карбон на вашу деталь или изготовим новую в форме.",
+  ],
+  homeStudioPhotoAlt: [
+    "Karbonfiber yüzey detayı",
+    "Close-up of a carbon fibre surface",
+    "Карбоновая поверхность крупным планом",
   ],
   homeStudioVideo: [
     "Özel üretim videosu",
@@ -91,6 +96,11 @@ const messages = {
     "Özel üretim videosunu duraklat",
     "Pause custom production video",
     "Приостановить видео об изготовлении на заказ",
+  ],
+  homeServices: [
+    "Parçan için iki seçenek",
+    "Two options for your part",
+    "Два варианта для вашей детали",
   ],
   homeLamination: ["Laminasyon", "Lamination", "Ламинирование"],
   homeLaminationSubtitle: [
