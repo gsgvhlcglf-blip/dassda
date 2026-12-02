@@ -119,108 +119,104 @@ try {
   assert.ok(await methodsHasFocus());
   const quiz = studio.locator(".home-studio-methods + .home-method-quiz");
   const answer = (name, value) =>
-    quiz.locator(`input[type="radio"][name="${name}"][value="${value}"]`);
+    quiz.locator(`input[name="${name}"][value="${value}"]`);
   const start = quiz.getByRole("button", {
     name: "Sana uygun yöntemi keşfet",
     exact: true,
   });
   const next = quiz.getByRole("button", { name: "Devam et", exact: true });
   const recommend = quiz.getByRole("button", {
-    name: "Tavsiyeyi gör",
+    name: "Tavsiyeni gör",
     exact: true,
   });
   const result = quiz.locator(".method-quiz-result");
-  const resultHeading = (name) =>
-    result.getByRole("heading", { name, exact: true });
-  assert.equal(await quiz.locator(".method-quiz-images img").count(), 2);
-  assert.equal(await quiz.locator("fieldset").count(), 0);
+  assert.equal(await quiz.locator("img, video, svg, a, fieldset").count(), 0);
   await start.click();
   assert.equal(await next.isDisabled(), true);
-  await answer("load", "no").check();
-  await next.click();
-  await answer("heat", "no").check();
-  await quiz.getByRole("button", { name: "Geri", exact: true }).click();
-  assert.equal(await answer("load", "no").isChecked(), true);
-  await next.click();
-  assert.equal(await answer("heat", "no").isChecked(), true);
-  await next.click();
-  await answer("purpose", "appearance").check();
-  await next.click();
-  await answer("target", "existing").check();
-  await next.click();
-  assert.equal(await quiz.locator("fieldset").count(), 1);
-  await answer("flex", "no").check();
-  await recommend.click();
-  await resultHeading("Laminasyon").waitFor();
-  assert.equal(await result.locator("ol > li").count(), 2);
+
+  const selected = [
+    ["purpose", "appearance"],
+    ["load", "none"],
+    ["safety", "appearance"],
+    ["heat", "ambient"],
+    ["flex", "mild"],
+    ["impact", "rare"],
+    ["environment", "vibration"],
+    ["material", "rigidPlastic"],
+    ["original", "flexible"],
+    ["weight", "irrelevant"],
+    ["mounts", "complex"],
+    ["clearance", "tight"],
+    ["priority", "economy"],
+  ];
+  for (const [index, [name, value]] of selected.entries()) {
+    assert.equal(await quiz.locator("fieldset").count(), 1);
+    assert.equal(await quiz.locator("progress").getAttribute("max"), "13");
+    assert.match(
+      await quiz.locator(".method-quiz-progress").innerText(),
+      new RegExp(`${String(index + 1).padStart(2, "0")} / 13`),
+    );
+    if (name === "environment") {
+      await answer("environment", "water").check();
+      await answer("environment", "sun").check();
+      assert.ok(await answer("environment", "water").isChecked());
+      await answer("environment", "none").check();
+      assert.equal(await quiz.locator("input:checked").count(), 1);
+      assert.ok(await answer("environment", "none").isChecked());
+      await answer("environment", "unsure").check();
+      assert.ok(!(await answer("environment", "none").isChecked()));
+    }
+    await answer(name, value).check();
+    if (index === 1) {
+      await quiz.getByRole("button", { name: "Geri", exact: true }).click();
+      assert.ok(await answer("purpose", "appearance").isChecked());
+      await next.click();
+      assert.ok(await answer("load", "none").isChecked());
+    }
+    if (name === "environment") {
+      await answer(name, "sun").check();
+      assert.equal(await quiz.locator("input:checked").count(), 2);
+      assert.ok(!(await answer(name, "unsure").isChecked()));
+    }
+    await (index === selected.length - 1 ? recommend : next).click();
+  }
+  await result
+    .getByRole("heading", { name: "Karbon Fiber Laminasyon", exact: true })
+    .waitFor();
+  assert.ok(
+    await result.locator('ol [data-reason="mountsOriginal"]').isVisible(),
+  );
+  assert.ok(await result.getByText(/Görünen yüzeyde ek kalınlığa/).isVisible());
+  assert.ok(
+    await result.getByText(/Güneş gören yüzeylerde UV koruması/).isVisible(),
+  );
   assert.equal(
-    await result.locator(".method-quiz-alternative").isVisible(),
-    true,
+    await result.locator("img, video, svg, a, input, form").count(),
+    0,
   );
+  assert.equal(await result.locator("button").count(), 2);
+  assert.notEqual(await quiz.getAttribute("data-no-analytics"), null);
   await result
-    .getByRole("link", { name: "Parçan için teklif al", exact: true })
+    .getByRole("button", { name: "Cevaplarını düzenle", exact: true })
     .click();
-  const form = frame().locator("#talep-formu form");
-  await form.waitFor();
-  assert.ok(
-    await form
-      .locator('[name="manufacturing_method"][value="lamination"]')
-      .isChecked(),
-  );
-  await form.getByText("Üretim danışmanı yanıtların aktarıldı").click();
-  assert.ok(
-    await form
-      .getByText("Orijinal parça esniyor mu veya sık darbe alıyor mu? Hayır")
-      .isVisible(),
-  );
-
-  await choose("home");
-  await start.click();
-  for (const [name, value] of [
-    ["load", "no"],
-    ["heat", "no"],
-    ["purpose", "sport"],
-    ["target", "new"],
-  ]) {
-    await answer(name, value).check();
-    await next.click();
+  for (const [index, [name, value]] of selected.entries()) {
+    assert.ok(await answer(name, value).isChecked());
+    if (name === "safety") await answer(name, "critical").check();
+    await (index === selected.length - 1 ? recommend : next).click();
   }
-  await answer("reference", "no").check();
-  await recommend.click();
-  await resultHeading("Vakum infüzyon").waitFor();
   await result
-    .getByRole("link", { name: "Parçan için teklif al", exact: true })
-    .click();
-  await form.waitFor();
+    .getByRole("heading", { name: "Orijinal Parçanın Korunması", exact: true })
+    .waitFor();
   assert.ok(
-    await form
-      .locator('[name="manufacturing_method"][value="infusion"]')
-      .isChecked(),
+    await result.locator('ol [data-reason="criticalSafety"]').isVisible(),
   );
-
-  await choose("home");
+  await result
+    .getByRole("button", { name: "Anketi yeniden başlat", exact: true })
+    .click();
   await start.click();
-  for (const [name, value] of [
-    ["load", "yes"],
-    ["heat", "unsure"],
-    ["purpose", "other"],
-  ]) {
-    await answer(name, value).check();
-    await next.click();
-  }
-  await answer("target", "unsure").check();
-  await recommend.click();
-  await resultHeading("Önce teknik değerlendirme").waitFor();
-  await result
-    .getByRole("link", { name: "Parçan için teklif al", exact: true })
-    .click();
-  await form.waitFor();
-  assert.ok(
-    await form
-      .locator('[name="manufacturing_method"][value="unspecified"]')
-      .isChecked(),
-  );
-  await choose("home");
+  assert.equal(await next.isDisabled(), true);
+  assert.equal(await quiz.locator("input:checked").count(), 0);
+  assert.equal(await quiz.locator("a").count(), 0);
   const request = frame().locator(
     "#main > .home-studio + .home-custom.quote-request",
   );

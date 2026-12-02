@@ -5,13 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Check, X } from "lucide-react";
 import type { Catalog, Lang } from "@/lib/types";
-import {
-  useVisualImage,
-  useVisualCopy,
-  useVisualTranslate,
-} from "@/lib/visual";
-import { readMethodQuiz } from "@/lib/method-quiz-transfer";
-import { methodQuizResponses } from "@/lib/method-quiz-content";
+import { useVisualImage, useVisualCopy } from "@/lib/visual";
 import {
   publicRequestSchema,
   requestMaterialLabels,
@@ -80,30 +74,6 @@ export function CustomCarbonPage({
 
   const params = new URLSearchParams(query || ""),
     kind: RequestKind = params.get("type") === "demand" ? "demand" : "custom";
-  const t = useVisualTranslate(lang);
-  const consultation =
-    kind === "custom" ? readMethodQuiz(params.get("methodQuiz")) : null;
-  const suggestedMethod = consultation?.result.method;
-  const responses = consultation
-    ? methodQuizResponses(consultation.answers)
-    : [];
-  const consultationNote = consultation
-    ? [
-        t("methodQuizTransferred"),
-        ...responses.map(({ title, answer }) => `${t(title)} ${t(answer)}`),
-        t("methodQuizRecommendation") +
-          " · " +
-          t(
-            suggestedMethod === "lamination"
-              ? "methodQuizResultLamination"
-              : suggestedMethod === "infusion"
-                ? "methodQuizResultInfusion"
-                : "methodQuizResultReview",
-          ),
-      ]
-        .join("\n")
-        .slice(0, 6000)
-    : "";
   const brand = c.brands.find((b) => b.id === params.get("brand")),
     model = c.models.find((m) => m.id === params.get("model"));
   const [photos, setPhotos] = useState<File[]>([]),
@@ -202,10 +172,7 @@ export function CustomCarbonPage({
       email: text("email"),
       phone: text("phone"),
       contact: "either",
-      note: consultationNote,
-      source_path: consultation
-        ? "/?" + new URLSearchParams({ methodQuiz: consultation.token })
-        : params.get("source") || "/parcani-urettir",
+      source_path: params.get("source") || "/parcani-urettir",
       permission: f.has("permission"),
       website: text("website"),
     });
@@ -301,20 +268,6 @@ export function CustomCarbonPage({
         </p>
       )}
       <form className="request-form request-simple-form" onSubmit={submit}>
-        {consultation && (
-          <details className="request-preview-note">
-            <summary>
-              <VisualText textKey="ui:methodQuizTransferred" />
-            </summary>
-            <ul>
-              {responses.map(({ title, answer }) => (
-                <li key={title}>
-                  {t(title)} {t(answer)}
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
         <div className="request-vehicle-grid">
           <label>
             <VisualText textKey={"slot:copy.request.mcbkhgmmhhdg"} />
@@ -387,28 +340,11 @@ export function CustomCarbonPage({
             {fixedText("copy.request.njimkgmjkhjc")}
           </legend>
           <div className="request-method-options">
-            {suggestedMethod === "review" && (
-              <label className="request-method-option">
-                <input
-                  type="radio"
-                  name="manufacturing_method"
-                  value="unspecified"
-                  defaultChecked
-                  required
-                />
-                <span>
-                  <strong>
-                    <VisualText textKey="ui:methodQuizResultReview" />
-                  </strong>
-                </span>
-              </label>
-            )}
             <label className="request-method-option">
               <input
                 type="radio"
                 name="manufacturing_method"
                 value="lamination"
-                defaultChecked={suggestedMethod === "lamination"}
                 required
                 aria-label={requestMethodLabels.lamination}
               />
@@ -426,7 +362,6 @@ export function CustomCarbonPage({
                 type="radio"
                 name="manufacturing_method"
                 value="infusion"
-                defaultChecked={suggestedMethod === "infusion"}
                 required
                 aria-label={requestMethodLabels.infusion}
               />

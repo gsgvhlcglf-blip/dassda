@@ -1,5 +1,6 @@
 import { storeSettings } from "./settings";
 import type { Lang } from "./types";
+import { methodQuizQuestionMessages } from "./method-quiz-content";
 const messages = {
   bestsellersEmpty: [
     "Vitrin alanı hazır. Veri panelindeki En çok satanlar bölümünden yayındaki ürünlerini seç; önizlemede fotoğraflarına tıklayıp değiştir.",
@@ -104,15 +105,16 @@ const messages = {
     "Vacuum draws resin through the carbon fabric. Once cured, the part is removed from the mould.",
     "Вакуум протягивает смолу через углеткань. После отверждения деталь извлекают из формы.",
   ],
+  ...methodQuizQuestionMessages,
   methodQuizTitle: [
     "Sen hangisini seçmelisin?",
     "Which method should you choose?",
     "Какой метод вам выбрать?",
   ],
   methodQuizIntro: [
-    "Parçanın kullanımını ve beklentini anlat. Yanıtlarına göre uygun üretim yöntemini birlikte değerlendirelim.",
-    "Tell us how you’ll use the part and what you want to achieve. We’ll use your answers to suggest a production method.",
-    "Расскажите о назначении детали и ваших ожиданиях. По ответам подберём способ изготовления.",
+    "Her parçanın kullanım koşulları ve ihtiyaçları farklıdır. Birkaç kısa soruyu yanıtlayarak parçan için en uygun karbon fiber üretim yöntemini keşfet.",
+    "Each part has its own use and requirements. Answer a few short questions to find the carbon fibre manufacturing method that suits yours.",
+    "У каждой детали свои условия эксплуатации и требования. Ответьте на несколько коротких вопросов, чтобы подобрать способ изготовления.",
   ],
   methodQuizStart: [
     "Sana uygun yöntemi keşfet",
@@ -122,172 +124,86 @@ const messages = {
   methodQuizStep: ["Soru", "Question", "Вопрос"],
   methodQuizBack: ["Geri", "Back", "Назад"],
   methodQuizNext: ["Devam et", "Continue", "Продолжить"],
-  methodQuizRestart: ["Yeniden başla", "Start again", "Начать заново"],
-  methodQuizQuote: [
-    "Parçan için teklif al",
-    "Get a quote for your part",
-    "Запросить расчёт стоимости",
-  ],
-  methodQuizReasonHeading: [
-    "Kararın gerekçeleri",
-    "Why this method",
-    "Обоснование решения",
-  ],
-  methodQuizConditionsTitle: [
-    "Yük ve ısı koşulları",
-    "Load and heat conditions",
-    "Нагрузка и температура",
-  ],
-  methodQuizConditions: [
-    "Taşıyıcı görev veya ısıya maruz kalma belirtmediğin için değerlendirmeye seçtiğin üretim hedefiyle başlayabiliriz.",
-    "You indicated no load or heat exposure, so we can start by evaluating your production goal.",
-    "Поскольку нагрузка и нагрев не указаны, оценку можно начать с вашей цели.",
-  ],
-  methodQuizAlternativeTitle: [
-    "Alternatif yöntem",
-    "Alternative method",
-    "Альтернативный метод",
-  ],
-  methodQuizAlternativeInfusion: [
-    "Vakum infüzyon, kalıptan ayrı bir parça üretmek için kullanılır. Senin hedefin mevcut gövdeyi koruyarak yüzeyini değiştirmek.",
-    "Vacuum infusion makes a separate part from a mould. Your goal is to keep the existing body and change its surface.",
-    "Вакуумная инфузия позволяет изготовить отдельную деталь в форме. Ваша цель — сохранить основу и обновить поверхность.",
-  ],
-  methodQuizAlternativeLamination: [
-    "Laminasyon mevcut parçanın yüzeyine uygulanır. Senin hedefin ayrı bir gövde üretmek, bunun için kalıp ihtiyacını değerlendiriyoruz.",
-    "Lamination is applied to the surface of an existing part. Since you want a separate part, we’ll assess what mould it needs.",
-    "Ламинирование выполняют на исходной детали. Вы хотите отдельную деталь, поэтому оценим требования к форме.",
-  ],
-  methodQuizAlternativeReview: [
-    "Laminasyon ve vakum infüzyon seçeneklerini parçanın geometrisi ve işaretlediğin kullanım koşulları incelendikten sonra karşılaştırabiliriz.",
-    "We can compare lamination and vacuum infusion after assessing the geometry and the conditions you selected.",
-    "Сравним ламинирование и вакуумную инфузию после оценки геометрии и указанных условий.",
-  ],
-  methodQuizTransferred: [
-    "Üretim danışmanı yanıtların aktarıldı",
-    "Your production adviser answers were transferred",
-    "Ваши ответы переданы в заявку",
-  ],
-  methodQuizLoad: [
-    "Parça yük taşıyacak mı veya sürüş güvenliğini etkiliyor mu?",
-    "Will the part carry a load or affect riding safety?",
-    "Будет ли деталь нести нагрузку или влиять на безопасность езды?",
-  ],
-  methodQuizLoadHint: [
-    "Parçanın taşıdığı yükü ve araca nasıl bağlandığını düşün.",
-    "Consider what the part supports and how it attaches to the bike.",
-    "Учтите нагрузку на деталь и способ её крепления к мотоциклу.",
-  ],
-  methodQuizHeat: [
-    "Parça ısıya maruz kalacak mı?",
-    "Will the part be exposed to heat?",
-    "Будет ли деталь подвергаться нагреву?",
-  ],
-  methodQuizHeatHint: [
-    "Örneğin motor veya egzoz yakınında çalışacak mı?",
-    "For example, will it sit near the engine or exhaust?",
-    "Например, будет ли деталь находиться рядом с двигателем или выхлопной системой?",
-  ],
-  methodQuizPurpose: [
-    "Parçanın kullanım amacı ne?",
-    "What will you use the part for?",
-    "Для чего будет использоваться деталь?",
-  ],
-  methodQuizTarget: [
-    "Nasıl bir sonuç istiyorsun?",
-    "What result are you looking for?",
-    "Какой результат вы хотите получить?",
-  ],
-  methodQuizFlex: [
-    "Orijinal parça esniyor mu veya sık darbe alıyor mu?",
-    "Does the original part flex or often take impacts?",
-    "Гнётся ли оригинальная деталь или часто получает удары?",
-  ],
-  methodQuizReference: [
-    "Elinde numune, kalıp veya ölçülü çizim var mı?",
-    "Do you have a sample, a mould or a dimensioned drawing?",
-    "Есть ли у вас образец, форма или чертёж с размерами?",
-  ],
-  methodQuizYes: ["Evet", "Yes", "Да"],
-  methodQuizNo: ["Hayır", "No", "Нет"],
-  methodQuizUnsure: ["Emin değilim", "I'm not sure", "Пока не знаю"],
-  methodQuizAppearance: [
-    "Dekoratif görünüm",
-    "Decorative finish",
-    "Декоративная отделка",
-  ],
-  methodQuizSport: [
-    "Sportif kullanım veya hafiflik",
-    "Sport use or reduced weight",
-    "Спортивное применение или снижение веса",
-  ],
-  methodQuizOther: ["Diğer", "Other", "Другое"],
-  methodQuizExisting: [
-    "Mevcut parçaya karbon uygulaması",
-    "Apply carbon to an existing part",
-    "Нанесение карбона на существующую деталь",
-  ],
-  methodQuizNew: [
-    "Kalıptan yeni bir parça",
-    "Make a new part from a mould",
-    "Изготовление новой детали в форме",
-  ],
   methodQuizSubmit: [
-    "Tavsiyeyi gör",
-    "See the recommendation",
+    "Tavsiyeni gör",
+    "See your recommendation",
     "Посмотреть рекомендацию",
   ],
-  methodQuizRecommendation: ["Tavsiyemiz", "Our recommendation", "Наш совет"],
-  methodQuizResultLamination: ["Laminasyon", "Lamination", "Ламинирование"],
+  methodQuizRecommendation: [
+    "Tavsiyemiz",
+    "Our recommendation",
+    "Наша рекомендация",
+  ],
+  methodQuizResultLamination: [
+    "Karbon Fiber Laminasyon",
+    "Carbon Fibre Lamination",
+    "Карбоновое ламинирование",
+  ],
   methodQuizResultInfusion: [
-    "Vakum infüzyon",
-    "Vacuum infusion",
+    "Vakum İnfüzyonu",
+    "Vacuum Infusion",
     "Вакуумная инфузия",
   ],
-  methodQuizResultReview: [
-    "Önce teknik değerlendirme",
-    "Technical assessment first",
-    "Сначала техническая оценка",
+  methodQuizResultPreserve: [
+    "Orijinal Parçanın Korunması",
+    "Keep the Original Part",
+    "Сохранение исходной детали",
   ],
-  methodQuizReasonLoad: [
-    "Yük ve sürüş güvenliği açısından parçanın görevini ve bağlantı noktalarını kontrol edelim.",
-    "Let's check what the part does and how it mounts before deciding on a method.",
-    "Проверим назначение детали и её крепления с учётом нагрузки и безопасности езды.",
+  methodQuizConditional: [
+    "Öncelikli inceleme",
+    "First method to assess",
+    "Приоритет для оценки",
   ],
-  methodQuizReasonHeat: [
-    "Yöntemi seçmeden önce parçanın çalışma sıcaklığını ve ısı kaynağını netleştirelim.",
-    "Let's confirm the part's operating temperature and heat source before choosing a method.",
-    "Перед выбором метода уточним рабочую температуру детали и источник нагрева.",
+  methodQuizReasonHeading: [
+    "Neden bu yöntemi öneriyoruz?",
+    "Why we recommend this method",
+    "Почему мы рекомендуем этот метод",
   ],
-  methodQuizReasonFlex: [
-    "Esneme ve darbeler karbon katmanın dayanımını etkileyebilir. Önce orijinal parçayı inceleyelim.",
-    "Flex and impacts can affect how well the carbon layer holds up. Let's inspect the original part first.",
-    "Изгибы и удары могут повлиять на долговечность слоя карбона. Сначала осмотрим исходную деталь.",
+  methodQuizPreserveReasonHeading: [
+    "Neden orijinal parçayı öneriyoruz?",
+    "Why we recommend keeping the original",
+    "Почему стоит сохранить исходную деталь",
   ],
-  methodQuizReasonSport: [
-    "Mevcut parçaya uygulanan karbon katmanı ağırlık ekler. Hafiflik veya sportif kullanım hedefini birlikte değerlendirelim.",
-    "A carbon layer adds weight to the existing part. Let's assess your goals for weight and sport use.",
-    "Слой карбона увеличивает вес существующей детали. Уточним ваши требования к весу и спортивному применению.",
+  methodQuizAlternativeInfusion: [
+    "Vakum infüzyonu neden ikinci planda?",
+    "Why is vacuum infusion the second choice?",
+    "Почему вакуумная инфузия на втором месте?",
   ],
-  methodQuizReasonGoal: [
-    "Mevcut parçayı korumanın mı yoksa yeni bir parça üretmenin mi amacına uyduğunu birlikte belirleyelim.",
-    "Let's work out whether keeping the existing part or making a new one suits your goal.",
-    "Вместе решим, стоит ли сохранить существующую деталь или изготовить новую.",
+  methodQuizAlternativeLamination: [
+    "Laminasyon neden ikinci planda?",
+    "Why is lamination the second choice?",
+    "Почему ламинирование на втором месте?",
   ],
-  methodQuizReasonExisting: [
-    "Mevcut gövdeyi koruyup yüzeyine karbon uygulamak istediğin için laminasyon uygun bir başlangıç.",
-    "Lamination is a good starting point when you want to keep the existing part and give its surface a carbon finish.",
-    "Ламинирование подойдёт как исходный вариант, если нужно сохранить деталь и нанести карбон на её поверхность.",
+  methodQuizAlternativeBoth: [
+    "Karbon yöntemlerinin değerlendirmesi",
+    "How the carbon methods compare",
+    "Оценка обоих способов",
   ],
-  methodQuizReasonNew: [
-    "Kalıptan ayrı bir karbon parça üretmek istediğin için vakum infüzyon uygun bir başlangıç.",
-    "Vacuum infusion is a good starting point when you want to make a separate carbon part from a mould.",
-    "Вакуумная инфузия подойдёт как исходный вариант для изготовления отдельной карбоновой детали в форме.",
+  methodQuizConditionsTitle: [
+    "Kararımız hangi durumda değişebilir?",
+    "What could change the recommendation?",
+    "Когда рекомендация может измениться?",
   ],
-  methodQuizReasonReference: [
-    "Kalıp hazırlığı için numune veya ölçülü çizim seçeneklerini birlikte netleştirelim.",
-    "Let's work out what sample or dimensioned drawing we can use to prepare a mould.",
-    "Уточним, какой образец или чертёж с размерами можно использовать для подготовки формы.",
+  methodQuizChecksTitle: [
+    "Dikkat edilmesi gerekenler",
+    "What to check",
+    "На что обратить внимание",
+  ],
+  methodQuizConclusion: ["Sonuç", "Conclusion", "Вывод"],
+  methodQuizEdit: [
+    "Cevaplarını düzenle",
+    "Edit your answers",
+    "Изменить ответы",
+  ],
+  methodQuizRestart: [
+    "Anketi yeniden başlat",
+    "Restart questionnaire",
+    "Начать заново",
+  ],
+  methodQuizNote: [
+    "Bu öneri, verdiğin cevaplara dayalı bir ön değerlendirmedir. Nihai üretim yöntemi, parçanın fiziksel özellikleri ve kullanım koşulları incelendikten sonra belirlenir.",
+    "This is a preliminary assessment based on your answers. The final production method depends on the part’s physical properties and operating conditions.",
+    "Это предварительная оценка по вашим ответам. Окончательный метод определяют после проверки свойств детали и условий эксплуатации.",
   ],
   homeChooseBrand: ["Markanı seç.", "Choose your brand.", "Выберите марку."],
   homeCustomTitle: [
