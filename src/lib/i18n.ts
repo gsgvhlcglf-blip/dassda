@@ -184,7 +184,6 @@ const messages = {
     "What to check",
     "На что обратить внимание",
   ],
-  methodQuizConclusion: ["Sonuç", "Conclusion", "Вывод"],
   methodQuizEdit: [
     "Cevaplarını düzenle",
     "Edit your answers",

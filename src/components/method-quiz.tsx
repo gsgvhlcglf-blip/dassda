@@ -146,15 +146,6 @@ function MethodQuizResult({
         </div>
       </div>
 
-      <section
-        className="method-quiz-conclusion"
-        aria-labelledby="method-quiz-conclusion-title"
-      >
-        <h4 id="method-quiz-conclusion-title">
-          <VisualText textKey="ui:methodQuizConclusion" />
-        </h4>
-        <p>{result.finalConclusion}</p>
-      </section>
       <div className="method-quiz-actions">
         <button type="button" className="button" onClick={onEdit}>
           <VisualText textKey="ui:methodQuizEdit" />

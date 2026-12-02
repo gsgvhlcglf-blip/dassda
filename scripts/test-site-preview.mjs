@@ -208,6 +208,10 @@ try {
     await result.locator("img, video, svg, a, input, form").count(),
     0,
   );
+  assert.equal(
+    await result.getByRole("heading", { name: "Sonuç", exact: true }).count(),
+    0,
+  );
   assert.equal(await result.locator("button").count(), 2);
   assert.notEqual(await quiz.getAttribute("data-no-analytics"), null);
   await result
