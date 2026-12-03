@@ -1,7 +1,8 @@
 import type { Lang } from "./types";
 import {
   isCompleteMethodDraft,
-  methodQuizQuestions,
+  prefersSeparatePart,
+  type PurposeAnswer,
   type MethodAnswers,
   type MethodDraft,
   type EnvironmentAnswer,
@@ -13,7 +14,6 @@ import {
   type ActiveRule,
   type CheckId,
   type Method,
-  type Recommendation,
   type RuleId,
   type VerifiedPart,
 } from "./method-quiz-rules";
@@ -32,7 +32,7 @@ import {
 
 export type { MethodAnswers, MethodDraft, VerifiedPart };
 
-type ReasonId = RuleId | "incompatibleRequirements";
+type ReasonId = RuleId;
 export type MethodReason = {
   id: ReasonId;
   title: string;
@@ -41,9 +41,9 @@ export type MethodReason = {
 };
 
 export type MethodResult = {
-  recommendation: Recommendation;
-  recommendationStatus: "preliminary" | "conditional" | "preserveOriginal";
-  alternative: Method | "both";
+  recommendedMethod: Method;
+  productionStatus: ProductionStatus;
+  alternative: Method;
   introduction: string;
   primaryReason: MethodReason;
   supportingReasons: MethodReason[];
@@ -54,34 +54,43 @@ export type MethodResult = {
   finalConclusion: string;
 };
 
-type Decision = {
-  recommendation: Recommendation;
-  primary: ActiveRule | null;
-  active: ActiveRule[];
-};
+export type ProductionStatus =
+  | "preliminary"
+  | "verification_required"
+  | "engineering_validation_required"
+  | "unsuitable_under_current_conditions";
 
-const methods: readonly Method[] = ["lamination", "infusion"];
+type Decision = {
+  recommendation: Method;
+  primary: ActiveRule;
+  active: ActiveRule[];
+  productionStatus: ProductionStatus;
+};
 
 function decide(answers: MethodAnswers, verified: VerifiedPart): Decision {
   const active = activeMethodRules(answers, verified);
-  const safetyStop = active.find((rule) => rule.preserve);
-  if (safetyStop)
-    return { recommendation: "preserveOriginal", primary: safetyStop, active };
-
-  const available = methods.filter(
-    (method) => !active.some((rule) => rule.excludes === method),
+  const infusion = active.find(
+    (rule) =>
+      rule.favors === "vacuum_infusion" && rule.excludes === "lamination",
   );
-  if (!available.length)
-    return { recommendation: "preserveOriginal", primary: null, active };
-
-  const primary = active.find(
-    (rule) => rule.favors && available.includes(rule.favors),
+  // The fallback rule always offers lamination. Method preference and feasibility are separate.
+  const primary =
+    infusion ?? active.find((rule) => rule.favors === "lamination")!;
+  const recommendation = primary.favors!;
+  const unsuitable = active.some(
+    (rule) =>
+      rule.blocksProduction ||
+      (rule.excludes === recommendation && rule.favors !== recommendation),
   );
-  return {
-    recommendation: primary?.favors ?? available[0],
-    primary: primary ?? null,
-    active,
-  };
+  const productionStatus = unsuitable
+    ? "unsuitable_under_current_conditions"
+    : active.some((rule) => rule.engineering)
+      ? "engineering_validation_required"
+      : active.some((rule) => rule.conditional) ||
+          (recommendation === "vacuum_infusion" && answers.mounts === "exact")
+        ? "verification_required"
+        : "preliminary";
+  return { recommendation, primary, active, productionStatus };
 }
 
 type Change = {
@@ -89,7 +98,7 @@ type Change = {
   when: (
     answers: MethodAnswers,
     verified: VerifiedPart,
-    result: Recommendation,
+    result: Method,
   ) => boolean;
   answers?: Partial<MethodAnswers>;
   verified?: VerifiedPart;
@@ -110,48 +119,16 @@ const changes: readonly Change[] = [
   },
   {
     id: "flexMore",
-    when: (a, _v, r) =>
-      r === "lamination" && (a.flex === "mild" || a.flex === "unsure"),
+    when: (a, _v, r) => r === "lamination" && a.flex === "unsure",
     answers: { flex: "marked" },
   },
   {
     id: "flexLess",
-    when: (a, _v, r) => r === "infusion" && a.flex === "marked",
+    when: (a, _v, r) =>
+      r === "vacuum_infusion" &&
+      ["mild", "marked", "functional"].includes(a.flex),
     answers: { flex: "rigid" },
     verified: { surface: "compatible" },
-  },
-  {
-    id: "functionalDesign",
-    when: (a) => a.flex === "functional",
-    answers: { flex: "marked" },
-  },
-  {
-    id: "role",
-    when: (a, _v, r) => r === "preserveOriginal" && a.safety !== "appearance",
-    answers: { safety: "appearance", load: "none" },
-  },
-  {
-    id: "criticalRole",
-    when: (a, _v, r) => r !== "preserveOriginal" && a.safety !== "appearance",
-    answers: { safety: "critical" },
-  },
-  {
-    id: "impacts",
-    when: (a, _v, r) => r === "preserveOriginal" && a.impact === "strong",
-    answers: { impact: "rare" },
-  },
-  {
-    id: "cooling",
-    when: (a, v, r) =>
-      r === "preserveOriginal" &&
-      (a.heat === "extreme" || v.thermal === "neither"),
-    verified: { thermal: "both" },
-  },
-  {
-    id: "hotter",
-    when: (a, _v, r) =>
-      r !== "preserveOriginal" && a.heat !== "ambient" && a.heat !== "mild",
-    verified: { thermal: "neither" },
   },
   {
     id: "temperatureChangesMethod",
@@ -159,7 +136,7 @@ const changes: readonly Change[] = [
       r === "lamination" &&
       !v.thermal &&
       (a.heat === "engine" || a.heat === "unsure"),
-    verified: { thermal: "infusion" },
+    verified: { thermal: "vacuum_infusion" },
   },
   {
     id: "surface",
@@ -170,17 +147,6 @@ const changes: readonly Change[] = [
         a.material === "other" ||
         a.material === "flexiblePlastic"),
     verified: { surface: "incompatible" },
-  },
-  {
-    id: "chemicals",
-    when: (a, _v, r) =>
-      r !== "preserveOriginal" && a.environment.includes("chemicals"),
-    verified: { chemical: "neither" },
-  },
-  {
-    id: "chemicalCompatible",
-    when: (_a, v) => v.chemical === "neither",
-    verified: { chemical: undefined },
   },
 ];
 
@@ -204,17 +170,27 @@ function reason(
     id,
     title: inQuizLanguage(copy.title, lang),
     detail: inQuizLanguage(copy.detail, lang),
-    evidence: [...new Set(questions)].map((question) => {
+    evidence: [...new Set(questions)].flatMap((question) => {
+      if (answers[question] === undefined) return [];
+      const purposeEvidence: Partial<Record<ReasonId, PurposeAnswer>> = {
+        visualGoal: "appearance",
+        lessWeight: "weight",
+        performanceDesign: "performance",
+        serviceLife: "durability",
+      };
       const selected = answers[question];
       const relevant =
         question === "environment" ? environmentEvidence[id] : undefined;
-      return {
-        question,
-        answers:
-          typeof selected === "string"
-            ? [selected]
-            : selected.filter((value) => !relevant || value === relevant),
-      };
+      const relevantPurpose =
+        question === "purpose" ? purposeEvidence[id] : undefined;
+      const values =
+        typeof selected === "string" ? [selected] : (selected ?? []);
+      const matched = values.filter(
+        (value) =>
+          (!relevant || value === relevant) &&
+          (!relevantPurpose || value === relevantPurpose),
+      );
+      return matched.length ? [{ question, answers: matched }] : [];
     }),
   };
 }
@@ -224,6 +200,7 @@ const evidenceFor = (rule: ActiveRule, answers: MethodAnswers) =>
 
 const decisiveCaveats = new Set<RuleId>([
   "heatCheck",
+  "unknownSafety",
   "tightClearance",
   "impactCheck",
   "flexCheck",
@@ -242,7 +219,6 @@ const alternativeFactors = new Set<RuleId>([
   "budget",
   "thermalLamination",
   "thermalInfusion",
-  "loadedPerformance",
   "performanceDesign",
 ]);
 
@@ -282,16 +258,6 @@ const alternativeReason: Partial<Record<ReasonId, QuizCopy>> = {
     "Noticeable flex can crack or lift a carbon coating.",
     "Заметный прогиб может вызывать растрескивание или отслоение покрытия.",
   ],
-  highLoad: [
-    "Kaplama tek başına parça için gerekli taşıma kapasitesini sağlamaz.",
-    "A surface coating does not establish the required load capacity.",
-    "Покрытие не подтверждает требуемую несущую способность.",
-  ],
-  appearancePerformance: [
-    "Tarif ettiğin montajı korumak için yeni bir parça ve bağlantılar üretmek şu aşamada ek iş getiriyor.",
-    "Making a separate part and reproducing the mounts adds work for the fit you described.",
-    "Изготовление отдельной детали и креплений добавит работу при заданной посадке.",
-  ],
   mountsOriginal: [
     "Burada mevcut arka ayakları, klipsleri ve vida yuvalarını yeniden üretmeden korumak daha mantıklı.",
     "Keeping the existing rear mounting features without reproducing them makes more sense here.",
@@ -311,35 +277,30 @@ const alternativeReason: Partial<Record<ReasonId, QuizCopy>> = {
 
 function checksFor(decision: Decision): CheckId[] {
   const { active, recommendation } = decision;
-  const relevant =
-    recommendation === "preserveOriginal"
-      ? active.filter(
-          (rule) =>
-            rule.preserve ||
-            rule.excludes ||
-            (rule.conditional && rule.category === "verification"),
-        )
-      : active.filter(
-          (rule) =>
-            rule.favors !==
-              (recommendation === "lamination" ? "infusion" : "lamination") ||
-            rule.category === "physical",
-        );
+  const relevant = active.filter(
+    (rule) =>
+      !rule.favors ||
+      rule.favors === recommendation ||
+      rule.category === "physical",
+  );
   const checks = relevant
     .flatMap((rule) => rule.checks ?? [])
     .map((check) => {
-      if (recommendation === "infusion" && check === "flex")
+      if (recommendation === "vacuum_infusion" && check === "flex")
         return "flexFunction";
-      if (recommendation === "infusion" && check === "surface")
+      if (recommendation === "vacuum_infusion" && check === "surface")
         return "originalMaterial";
       return check;
     });
-  if (recommendation === "infusion") {
+  if (recommendation === "vacuum_infusion") {
     checks.push("mould", "mounts");
   } else if (recommendation === "lamination" && !checks.includes("surface")) {
     checks.push("surface");
   }
-  if (recommendation === "preserveOriginal" && !decision.primary)
+  if (
+    decision.productionStatus === "unsuitable_under_current_conditions" &&
+    active.some((rule) => rule.excludes === recommendation)
+  )
     checks.push("fitRequirements");
   return [...new Set(checks)];
 }
@@ -361,10 +322,8 @@ function getChangeIds(
     )
     .map(({ id }) => id);
 
-  if (recommendation === "preserveOriginal" && !decision.primary)
-    ids.push("conflictingTargets");
   if (
-    recommendation === "infusion" &&
+    recommendation === "vacuum_infusion" &&
     decision.active.some(
       (rule) =>
         rule.id === "newPart" ||
@@ -376,7 +335,7 @@ function getChangeIds(
         ...answers,
         original: "flexible",
         weight: "irrelevant",
-        purpose: answers.purpose === "weight" ? "appearance" : answers.purpose,
+        purpose: answers.purpose.filter((purpose) => purpose !== "weight"),
       },
       verified,
     ).recommendation === "lamination"
@@ -391,73 +350,42 @@ export function getMethodRecommendation(
   lang: Lang = "tr",
   verified: VerifiedPart = {},
 ): MethodResult {
+  if (prefersSeparatePart(answers))
+    answers = { ...answers, clearance: undefined };
   const decision = decide(answers, verified);
-  const { recommendation, active, primary } = decision;
+  const { recommendation, productionStatus, active, primary } = decision;
   const alternative =
-    recommendation === "lamination"
-      ? "infusion"
-      : recommendation === "infusion"
-        ? "lamination"
-        : "both";
-  const primaryId = primary?.id ?? "incompatibleRequirements";
+    recommendation === "lamination" ? "vacuum_infusion" : "lamination";
+  const primaryId = primary.id;
   const toReason = (rule: ActiveRule) =>
     reason(rule.id, evidenceFor(rule, answers), answers, lang);
-  const blockers = active.filter((rule) => rule.preserve || rule.excludes);
-  const primaryReason = primary
-    ? toReason(primary)
-    : reason(
-        primaryId,
-        blockers.flatMap((rule) => evidenceFor(rule, answers)),
-        answers,
-        lang,
-      );
-
-  const supportingRules = active.filter((rule) => {
-    if (rule === primary || rule.category === "tie") return false;
-    if (recommendation === "preserveOriginal") return !!rule.preserve;
-    return (
-      rule.favors === recommendation ||
-      (!rule.favors && decisiveCaveats.has(rule.id))
-    );
-  });
-  const conflictingRules =
-    recommendation === "preserveOriginal"
-      ? active.filter(
-          (rule) =>
-            !!rule.favors &&
-            (blockers.includes(rule) || alternativeFactors.has(rule.id)),
-        )
-      : active.filter(
-          (rule) =>
-            rule.favors === alternative && alternativeFactors.has(rule.id),
-        );
-
-  const conditional =
-    active.some(
-      (rule) =>
-        rule.conditional && (!rule.favors || rule.favors === recommendation),
-    ) ||
-    (recommendation === "infusion" &&
-      (answers.mounts === "exact" || answers.safety !== "appearance"));
-  const recommendationStatus =
-    recommendation === "preserveOriginal"
-      ? "preserveOriginal"
-      : conditional
-        ? "conditional"
-        : "preliminary";
+  const primaryReason = toReason(primary);
+  const supportingRules = active.filter(
+    (rule) =>
+      rule !== primary &&
+      rule.category !== "tie" &&
+      (rule.favors === recommendation ||
+        (!rule.favors &&
+          (rule.engineering ||
+            rule.blocksProduction ||
+            decisiveCaveats.has(rule.id)))),
+  );
+  const conflictingRules = active.filter(
+    (rule) =>
+      rule.favors === alternative &&
+      (rule.excludes === recommendation || alternativeFactors.has(rule.id)),
+  );
+  const conditional = productionStatus !== "preliminary";
   const conclusionKey =
     recommendation === "lamination" && conditional
       ? "laminationConditional"
-      : recommendation === "infusion" && conditional
+      : recommendation === "vacuum_infusion" && conditional
         ? "infusionConditional"
         : recommendation;
 
   const requiredChecks = checksFor(decision);
   const nextStepId =
-    primary?.checks?.[0] ??
-    (conditional || recommendation === "preserveOriginal"
-      ? requiredChecks[0]
-      : undefined);
+    primary.checks?.[0] ?? (conditional ? requiredChecks[0] : undefined);
   const nextStep = nextStepId && nextCheckCopy[nextStepId];
   const finalConclusion = [
     inQuizLanguage(conclusionCopy[conclusionKey], lang),
@@ -468,21 +396,17 @@ export function getMethodRecommendation(
 
   const tradeoff =
     alternativeReason[primaryId] ??
-    (alternative === "infusion"
+    (alternative === "vacuum_infusion"
       ? alternativeCopy.infusionTradeoff
-      : alternative === "lamination"
-        ? alternativeCopy.laminationTradeoff
-        : null);
+      : alternativeCopy.laminationTradeoff);
   const alternativeExplanation = [
     inQuizLanguage(alternativeCopy[alternative], lang),
-    tradeoff && inQuizLanguage(tradeoff, lang),
-  ]
-    .filter(Boolean)
-    .join(" ");
+    inQuizLanguage(tradeoff, lang),
+  ].join(" ");
 
   return {
-    recommendation,
-    recommendationStatus,
+    recommendedMethod: recommendation,
+    productionStatus,
     alternative,
     introduction: inQuizLanguage(
       assessmentCopy[primaryId] ?? introductoryCopy[recommendation],
@@ -511,14 +435,4 @@ export function evaluateMethodDraft(
   return isCompleteMethodDraft(draft)
     ? getMethodRecommendation(draft, lang)
     : null;
-}
-
-export function methodAnswerOrder(
-  name: MethodQuestionName,
-  values: readonly string[],
-) {
-  const question = methodQuizQuestions.find((item) => item.name === name);
-  return Object.keys(question?.options ?? {}).filter((value) =>
-    values.includes(value),
-  );
 }

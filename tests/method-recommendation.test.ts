@@ -3,8 +3,10 @@ import test from "node:test";
 import {
   isCompleteMethodDraft,
   isExclusiveEnvironment,
+  getMethodQuizQuestions,
+  normalizeMethodDraft,
   methodQuizQuestions,
-  toggleEnvironment,
+  toggleMultipleAnswer,
   type EnvironmentAnswer,
   type MethodQuestionName,
 } from "../src/lib/method-quiz-content";
@@ -18,7 +20,7 @@ import {
 } from "../src/lib/method-recommendation";
 
 const baseline: MethodAnswers = {
-  purpose: "appearance",
+  purpose: ["appearance"],
   load: "none",
   safety: "appearance",
   heat: "ambient",
@@ -37,14 +39,14 @@ type Reason = MethodResult["primaryReason"]["id"];
 type Check = MethodResult["requiredChecks"][number]["id"];
 type Change = MethodResult["changeConditions"][number]["id"];
 type Expected = {
-  method: MethodResult["recommendation"];
+  method: MethodResult["recommendedMethod"];
   primary?: Reason;
   supporting?: Reason[];
   conflicts?: Reason[];
   absent?: Reason[];
   checks?: Check[];
   changes?: Change[];
-  status?: MethodResult["recommendationStatus"];
+  status?: MethodResult["productionStatus"];
 };
 
 function scenario(
@@ -56,9 +58,8 @@ function scenario(
   test(id, () => {
     const selected = { ...baseline, ...answers };
     const result = getMethodRecommendation(selected, "tr", verified);
-    assert.equal(result.recommendation, expected.method);
-    if (expected.status)
-      assert.equal(result.recommendationStatus, expected.status);
+    assert.equal(result.recommendedMethod, expected.method);
+    if (expected.status) assert.equal(result.productionStatus, expected.status);
     if (expected.primary)
       assert.equal(result.primaryReason.id, expected.primary);
     const support = result.supportingReasons.map(({ id }) => id);
@@ -95,11 +96,12 @@ scenario(
   },
 );
 scenario(
-  "A02 sport appearance",
-  { purpose: "sportLook" },
+  "A02 combined cosmetic and durability goals",
+  { purpose: ["appearance", "durability"] },
   {
     method: "lamination",
     primary: "visualGoal",
+    checks: ["serviceLife"],
     absent: ["performanceDesign", "lessWeight"],
   },
 );
@@ -115,35 +117,41 @@ scenario(
 scenario(
   "A04 preserve the untouched original",
   { original: "retain" },
-  { method: "infusion", primary: "retainOriginal", conflicts: ["visualGoal"] },
+  {
+    method: "vacuum_infusion",
+    primary: "retainOriginal",
+    conflicts: ["visualGoal"],
+  },
 );
 scenario(
   "A05 visible face cannot become thicker",
   { clearance: "none" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "noClearance",
-    status: "conditional",
+    status: "verification_required",
     changes: ["clearanceMore"],
   },
 );
 scenario(
-  "A06 slight flex",
-  { flex: "mild" },
+  "A06 slight body flex prefers a separate part",
+  { flex: "mild", priority: "economy" },
   {
-    method: "lamination",
-    status: "conditional",
-    supporting: ["flexCheck"],
-    changes: ["flexMore"],
+    method: "vacuum_infusion",
+    primary: "markedFlex",
+    status: "verification_required",
+    checks: ["flexFunction"],
+    changes: ["flexLess"],
+    conflicts: ["budget"],
   },
 );
 scenario(
   "A07 marked flex",
   { flex: "marked" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "markedFlex",
-    status: "conditional",
+    status: "verification_required",
     checks: ["flexFunction"],
     changes: ["flexLess"],
   },
@@ -151,14 +159,14 @@ scenario(
 
 scenario(
   "B01 weight is the main goal",
-  { purpose: "weight" },
-  { method: "infusion", primary: "lessWeight", checks: ["weight"] },
+  { purpose: ["weight"] },
+  { method: "vacuum_infusion", primary: "lessWeight", checks: ["weight"] },
 );
 scenario(
   "B02 weight and complex rear mounts",
   { weight: "reduce", mounts: "complex" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "lessWeight",
     conflicts: ["mountsOriginal"],
     checks: ["mounts"],
@@ -174,7 +182,7 @@ scenario(
   { weight: "limitGain" },
   {
     method: "lamination",
-    status: "conditional",
+    status: "verification_required",
     supporting: ["limitedGain"],
     absent: ["lessWeight"],
     checks: ["weight"],
@@ -184,7 +192,7 @@ scenario(
   "B05 coating request conflicts with lighter weight",
   { original: "coat", weight: "reduce" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "lessWeight",
     conflicts: ["coatingSelected"],
     changes: ["requirements"],
@@ -192,25 +200,35 @@ scenario(
 );
 scenario(
   "B06 performance and independent construction",
-  { purpose: "performance", original: "replace" },
-  { method: "infusion", primary: "newPart", supporting: ["performanceDesign"] },
+  { purpose: ["performance"], original: "replace" },
+  {
+    method: "vacuum_infusion",
+    primary: "newPart",
+    supporting: ["performanceDesign"],
+  },
 );
 scenario(
-  "B07 preserving exact mounts with no load",
-  { purpose: "performance", mounts: "exact", priority: "original" },
+  "B07 performance alone with exact mounts does not determine the method",
+  { purpose: ["performance"], mounts: "exact" },
   {
     method: "lamination",
-    supporting: ["appearancePerformance", "mountsOriginal"],
-    absent: ["performanceDesign"],
+    supporting: ["performanceDesign"],
+    status: "engineering_validation_required",
   },
 );
 scenario(
   "B08 independent part for continuous load",
-  { load: "high", purpose: "performance", safety: "function" },
   {
-    method: "infusion",
-    primary: "highLoad",
-    status: "conditional",
+    load: "high",
+    purpose: ["performance"],
+    safety: "function",
+    original: "replace",
+  },
+  {
+    method: "vacuum_infusion",
+    primary: "newPart",
+    status: "engineering_validation_required",
+    supporting: ["highLoad", "independentLoad"],
     checks: ["role", "load"],
   },
 );
@@ -247,7 +265,7 @@ scenario(
   "C05 independent part despite complex mounts",
   { mounts: "complex", original: "replace" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "newPart",
     conflicts: ["mountsOriginal"],
     checks: ["mounts"],
@@ -268,7 +286,7 @@ scenario(
   {
     method: "lamination",
     supporting: ["mountsOriginal", "tightClearance"],
-    status: "conditional",
+    status: "verification_required",
     changes: ["clearanceLess"],
   },
 );
@@ -276,7 +294,7 @@ scenario(
   "C07b complex mounts and no space for added thickness",
   { mounts: "complex", clearance: "none" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "noClearance",
     conflicts: ["mountsOriginal"],
     changes: ["clearanceMore"],
@@ -285,14 +303,18 @@ scenario(
 scenario(
   "C08 low weight with simple mounts",
   { weight: "minimum" },
-  { method: "infusion", primary: "lessWeight", absent: ["mountsOriginal"] },
+  {
+    method: "vacuum_infusion",
+    primary: "lessWeight",
+    absent: ["mountsOriginal"],
+  },
 );
 scenario(
   "C09 unknown mounts and visual goal",
   { mounts: "unsure" },
   {
     method: "lamination",
-    status: "conditional",
+    status: "verification_required",
     checks: ["mounts"],
     absent: ["mountsOriginal"],
   },
@@ -311,8 +333,8 @@ scenario(
   "D02 slight flex and rare minor impacts",
   { flex: "mild", impact: "rare" },
   {
-    method: "lamination",
-    supporting: ["flexCheck"],
+    method: "vacuum_infusion",
+    primary: "markedFlex",
     absent: ["flexAndImpact", "impactCheck"],
   },
 );
@@ -320,7 +342,7 @@ scenario(
   "D03 noticeable flex and frequent impacts",
   { flex: "marked", impact: "frequent" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "flexAndImpact",
     checks: ["flexFunction", "impact"],
     absent: ["markedFlex"],
@@ -329,15 +351,20 @@ scenario(
 scenario(
   "D04 noticeable flex and complex mounts",
   { flex: "marked", mounts: "complex" },
-  { method: "infusion", primary: "markedFlex", conflicts: ["mountsOriginal"] },
+  {
+    method: "vacuum_infusion",
+    primary: "markedFlex",
+    conflicts: ["mountsOriginal"],
+  },
 );
 scenario(
   "D05 functional flexibility",
   { flex: "functional" },
   {
-    method: "preserveOriginal",
+    method: "vacuum_infusion",
     primary: "functionalFlex",
-    changes: ["functionalDesign"],
+    status: "engineering_validation_required",
+    checks: ["flexFunction"],
   },
 );
 scenario(
@@ -345,7 +372,7 @@ scenario(
   { flex: "unsure" },
   {
     method: "lamination",
-    status: "conditional",
+    status: "verification_required",
     supporting: ["flexCheck"],
     absent: ["knownSurface"],
   },
@@ -370,7 +397,7 @@ scenario(
   { impact: "frequent" },
   {
     method: "lamination",
-    status: "conditional",
+    status: "verification_required",
     supporting: ["impactCheck"],
     absent: ["flexAndImpact"],
   },
@@ -379,7 +406,7 @@ scenario(
   "E04 frequent impacts and noticeable flex",
   { flex: "marked", impact: "frequent", mounts: "complex" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "flexAndImpact",
     conflicts: ["mountsOriginal"],
     checks: ["impact"],
@@ -389,20 +416,20 @@ scenario(
   "E05 strong impacts and required flexibility",
   { flex: "functional", impact: "strong" },
   {
-    method: "preserveOriginal",
+    method: "vacuum_infusion",
     primary: "functionalFlex",
-    absent: ["flexAndImpact"],
+    status: "engineering_validation_required",
+    checks: ["flexFunction", "impact"],
   },
 );
 scenario(
   "E06 strong impacts and continuous load",
   { load: "high", impact: "strong" },
   {
-    method: "preserveOriginal",
-    primary: "impactAndLoad",
-    conflicts: ["highLoad"],
+    method: "lamination",
+    supporting: ["impactAndLoad", "highLoad"],
+    status: "engineering_validation_required",
     checks: ["impact", "load"],
-    changes: ["impacts"],
   },
 );
 scenario(
@@ -414,12 +441,12 @@ scenario(
 scenario(
   "F01 ambient temperature",
   {},
-  { method: "lamination", absent: ["heatCheck", "extremeHeat"] },
+  { method: "lamination", absent: ["heatCheck"] },
 );
 scenario(
   "F02 mild heat",
   { heat: "mild" },
-  { method: "lamination", checks: ["heat"], absent: ["extremeHeat"] },
+  { method: "lamination", checks: ["heat"], absent: ["heatCheck"] },
 );
 scenario(
   "F03 engine heat and verified compatible base",
@@ -427,7 +454,7 @@ scenario(
   {
     method: "lamination",
     primary: "thermalLamination",
-    status: "conditional",
+    status: "verification_required",
     checks: ["heat"],
   },
   { thermal: "lamination" },
@@ -436,27 +463,31 @@ scenario(
   "F04 engine heat and only independent system can be considered",
   { heat: "engine" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "thermalInfusion",
-    status: "conditional",
+    status: "verification_required",
     checks: ["heat"],
   },
-  { thermal: "infusion" },
+  { thermal: "vacuum_infusion" },
 );
 scenario(
   "F05 exhaust heat and appearance",
   { heat: "extreme" },
-  { method: "preserveOriginal", primary: "extremeHeat", changes: ["cooling"] },
+  {
+    method: "lamination",
+    supporting: ["heatCheck"],
+    status: "verification_required",
+    checks: ["heat"],
+  },
 );
 scenario(
   "F06 exhaust heat and weight reduction",
   { heat: "extreme", weight: "reduce" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "lessWeight",
     supporting: ["heatCheck"],
-    status: "conditional",
-    changes: ["hotter"],
+    status: "verification_required",
   },
 );
 scenario(
@@ -464,7 +495,7 @@ scenario(
   { heat: "unsure" },
   {
     method: "lamination",
-    status: "conditional",
+    status: "verification_required",
     supporting: ["heatCheck"],
     changes: ["temperatureChangesMethod"],
   },
@@ -473,8 +504,10 @@ scenario(
   "F08 heat and direct safety impact",
   { heat: "extreme", safety: "critical", original: "replace" },
   {
-    method: "preserveOriginal",
-    primary: "criticalSafety",
+    method: "vacuum_infusion",
+    primary: "newPart",
+    supporting: ["criticalSafety", "heatCheck"],
+    status: "engineering_validation_required",
     checks: ["heat", "role"],
   },
 );
@@ -494,9 +527,9 @@ scenario(
   "G03 tested unsuitable surface",
   {},
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "surfaceIncompatible",
-    status: "conditional",
+    status: "verification_required",
     absent: ["knownSurface"],
   },
   { surface: "incompatible" },
@@ -504,14 +537,18 @@ scenario(
 scenario(
   "G04 flexible plastic and noticeable flex",
   { material: "flexiblePlastic", flex: "marked" },
-  { method: "infusion", primary: "markedFlex", checks: ["flexFunction"] },
+  {
+    method: "vacuum_infusion",
+    primary: "markedFlex",
+    checks: ["flexFunction"],
+  },
 );
 scenario(
   "G05 decorative metal",
   { material: "metal" },
   {
     method: "lamination",
-    status: "conditional",
+    status: "verification_required",
     checks: ["metal"],
     absent: ["knownSurface"],
   },
@@ -520,9 +557,9 @@ scenario(
   "G06 weight reduction on metal part",
   { material: "metal", weight: "reduce" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "lessWeight",
-    status: "conditional",
+    status: "verification_required",
     checks: ["metal", "weight"],
   },
 );
@@ -544,9 +581,9 @@ scenario(
   "G09 unknown material with an independent lightweight part",
   { material: "unsure", original: "replace", weight: "reduce" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "lessWeight",
-    status: "conditional",
+    status: "verification_required",
     supporting: ["newPart"],
     checks: ["originalMaterial"],
   },
@@ -567,7 +604,7 @@ scenario(
   { environment: ["vibration"] },
   {
     method: "lamination",
-    status: "conditional",
+    status: "verification_required",
     checks: ["vibration"],
     absent: ["flexAndVibration"],
   },
@@ -576,7 +613,7 @@ scenario(
   "H04 vibration with noticeable flex",
   { environment: ["vibration"], flex: "marked" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "flexAndVibration",
     checks: ["flexFunction", "vibration"],
   },
@@ -587,27 +624,28 @@ scenario(
   {
     method: "lamination",
     supporting: ["chemicalCheck"],
-    status: "conditional",
-    changes: ["chemicals"],
+    status: "verification_required",
+    checks: ["chemical"],
   },
 );
 scenario(
   "H06 chemical exposure with an independent part",
   { environment: ["chemicals"], original: "replace" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "newPart",
     supporting: ["chemicalCheck"],
     checks: ["chemical"],
   },
 );
 scenario(
-  "H07 confirmed incompatible chemistry for both processes",
+  "H07 confirmed incompatible chemistry",
   { environment: ["chemicals"] },
   {
-    method: "preserveOriginal",
-    primary: "unsuitableChemical",
-    changes: ["chemicalCompatible"],
+    method: "lamination",
+    supporting: ["unsuitableChemical"],
+    status: "unsuitable_under_current_conditions",
+    checks: ["chemical"],
   },
   { chemical: "neither" },
 );
@@ -625,7 +663,11 @@ scenario(
 scenario(
   "I03 economy cannot override preserving the untouched original",
   { priority: "economy", original: "retain" },
-  { method: "infusion", primary: "retainOriginal", conflicts: ["budget"] },
+  {
+    method: "vacuum_infusion",
+    primary: "retainOriginal",
+    conflicts: ["budget"],
+  },
 );
 scenario(
   "I04 optimal solution and complex decorative mounts",
@@ -644,15 +686,16 @@ scenario(
 scenario(
   "I06 economy cannot override actual weight reduction",
   { priority: "economy", weight: "reduce" },
-  { method: "infusion", primary: "lessWeight", conflicts: ["budget"] },
+  { method: "vacuum_infusion", primary: "lessWeight", conflicts: ["budget"] },
 );
 scenario(
   "I07 economy cannot override safety",
   { priority: "economy", safety: "critical" },
   {
-    method: "preserveOriginal",
-    primary: "criticalSafety",
-    conflicts: ["budget"],
+    method: "lamination",
+    supporting: ["criticalSafety"],
+    status: "engineering_validation_required",
+    checks: ["role"],
   },
 );
 
@@ -669,9 +712,9 @@ scenario(
   "J02 unknown temperature and true weight reduction",
   { heat: "unsure", weight: "minimum" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "lessWeight",
-    status: "conditional",
+    status: "verification_required",
     supporting: ["heatCheck"],
   },
 );
@@ -687,18 +730,22 @@ scenario(
 scenario(
   "J04 coating preference conflicts with significant flex",
   { original: "coat", flex: "marked" },
-  { method: "infusion", primary: "markedFlex", conflicts: ["coatingSelected"] },
+  {
+    method: "vacuum_infusion",
+    primary: "markedFlex",
+    conflicts: ["coatingSelected"],
+  },
 );
 scenario(
   "J05 budget and new part",
   { original: "replace", priority: "economy" },
-  { method: "infusion", primary: "newPart", conflicts: ["budget"] },
+  { method: "vacuum_infusion", primary: "newPart", conflicts: ["budget"] },
 );
 scenario(
   "J06 preserving the original intact over a surface-first preference",
   { original: "retain", priority: "original" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "retainOriginal",
     conflicts: ["preserveFeatures"],
   },
@@ -715,7 +762,7 @@ scenario(
 scenario(
   "J08 both independent construction and low weight",
   { original: "replace", weight: "reduce" },
-  { method: "infusion", primary: "lessWeight", supporting: ["newPart"] },
+  { method: "vacuum_infusion", primary: "lessWeight", supporting: ["newPart"] },
 );
 const unknowns: MethodDraft = {
   load: "unsure",
@@ -732,7 +779,7 @@ scenario(
   unknowns,
   {
     method: "lamination",
-    status: "conditional",
+    status: "verification_required",
     checks: ["load", "surface", "heat", "flex"],
     absent: ["unknownSafety"],
   },
@@ -741,9 +788,9 @@ scenario(
   "J10 unknown properties with independent goal and known safety",
   { ...unknowns, original: "replace" },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "newPart",
-    status: "conditional",
+    status: "verification_required",
     checks: ["heat", "mounts"],
     absent: ["knownSurface"],
   },
@@ -752,10 +799,10 @@ scenario(
   "J11 load and safety both unknown",
   { ...unknowns, safety: "unsure" },
   {
-    method: "preserveOriginal",
-    primary: "unknownSafety",
+    method: "lamination",
+    supporting: ["unknownSafety"],
+    status: "verification_required",
     checks: ["role", "load"],
-    changes: ["role"],
   },
 );
 scenario(
@@ -765,18 +812,18 @@ scenario(
 );
 
 scenario(
-  "combined: complex mounting, slight flex, vibration, sunlight and budget",
+  "combined: slight body flex, complex mounting, vibration and economy",
   {
-    mounts: "complex",
     flex: "mild",
+    mounts: "complex",
     environment: ["vibration", "sun"],
     priority: "economy",
   },
   {
-    method: "lamination",
-    supporting: ["mountsOriginal", "flexCheck", "budget"],
+    method: "vacuum_infusion",
+    primary: "flexAndVibration",
+    conflicts: ["mountsOriginal", "budget"],
     checks: ["vibration", "uv"],
-    absent: ["flexAndVibration"],
   },
 );
 
@@ -789,7 +836,7 @@ scenario(
     priority: "economy",
   },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "flexAndImpact",
     conflicts: ["mountsOriginal", "budget"],
   },
@@ -804,17 +851,17 @@ scenario(
     original: "retain",
   },
   {
-    method: "infusion",
+    method: "vacuum_infusion",
     primary: "retainOriginal",
     supporting: ["lessWeight", "heatCheck"],
     conflicts: ["mountsOriginal"],
-    status: "conditional",
+    status: "verification_required",
     checks: ["heat", "mounts", "weight"],
   },
 );
 
 scenario(
-  "combined: direct safety dominates all cosmetic and independent goals",
+  "combined: strict independent design and high safety risk",
   {
     safety: "critical",
     heat: "extreme",
@@ -826,21 +873,23 @@ scenario(
     original: "retain",
   },
   {
-    method: "preserveOriginal",
-    primary: "criticalSafety",
-    supporting: ["functionalFlex"],
-    conflicts: ["lessWeight", "mountsOriginal", "noClearance"],
+    method: "vacuum_infusion",
+    primary: "retainOriginal",
+    supporting: ["criticalSafety", "functionalFlex", "lessWeight"],
+    conflicts: ["mountsOriginal"],
+    status: "engineering_validation_required",
+    absent: ["noClearance"],
   },
 );
 
 scenario(
-  "verified must-use constraint conflicts with reduction",
+  "incompatible requirements keep the method but block production",
   { original: "coat", weight: "reduce" },
   {
-    method: "preserveOriginal",
-    primary: "incompatibleRequirements",
-    conflicts: ["useOriginal", "lessWeight"],
-    changes: ["conflictingTargets"],
+    method: "vacuum_infusion",
+    primary: "lessWeight",
+    conflicts: ["useOriginal"],
+    status: "unsuitable_under_current_conditions",
     checks: ["fitRequirements"],
   },
   { mustUseOriginal: true },
@@ -860,34 +909,36 @@ function checkEvidence(answers: MethodAnswers, result: MethodResult) {
     for (const fact of reason.evidence) {
       const selected = answers[fact.question];
       const values: readonly string[] =
-        typeof selected === "string" ? [selected] : selected;
+        typeof selected === "string" ? [selected] : (selected ?? []);
       assert.ok(
         fact.answers.every((value) => values.includes(value)),
         reason.id,
       );
     }
   }
-  if (answers.safety === "critical" || answers.flex === "functional") {
-    assert.equal(result.recommendation, "preserveOriginal");
-    assert.equal(result.recommendationStatus, "preserveOriginal");
+  assert.ok(
+    ["lamination", "vacuum_infusion"].includes(result.recommendedMethod),
+  );
+  if (
+    answers.safety === "critical" ||
+    answers.flex === "functional" ||
+    answers.load === "high"
+  ) {
+    assert.notEqual(result.productionStatus, "preliminary");
+    assert.notEqual(result.productionStatus, "verification_required");
   }
-  if (result.recommendation === "lamination") {
+  if (result.recommendedMethod === "lamination") {
     assert.notEqual(answers.weight, "reduce");
     assert.notEqual(answers.weight, "minimum");
     assert.notEqual(answers.original, "retain");
     assert.notEqual(answers.original, "replace");
-    assert.notEqual(answers.clearance, "none");
-    assert.notEqual(answers.purpose, "weight");
+    assert.ok(!["mild", "marked", "functional"].includes(answers.flex));
+    assert.ok(!answers.purpose.includes("weight"));
   }
-  if (result.recommendation === "infusion" && answers.heat === "extreme")
-    assert.equal(result.recommendationStatus, "conditional");
-  if (result.recommendation === "infusion" && answers.load === "high")
-    assert.equal(result.recommendationStatus, "conditional");
-  if (answers.purpose === "sportLook")
+  if (normalizeMethodDraft(answers).clearance === undefined)
     assert.ok(
-      !reasons.some(
-        ({ id }) =>
-          id === "performanceDesign" || id === "appearancePerformance",
+      !reasons.some((reason) =>
+        reason.evidence.some((fact) => fact.question === "clearance"),
       ),
     );
 }
@@ -905,16 +956,21 @@ test("incomplete or invalid drafts are never submitted to the recommendation eng
     ["unsure", "none"],
   ] as const)
     assert.equal(isCompleteMethodDraft({ ...baseline, environment }), false);
-  assert.deepEqual(toggleEnvironment(["sun", "water"], "unsure"), ["unsure"]);
-  assert.deepEqual(toggleEnvironment(["none"], "vibration"), ["vibration"]);
-  assert.deepEqual(toggleEnvironment(["sun", "water"], "sun"), ["water"]);
-  assert.deepEqual(toggleEnvironment(["sun"], "sun"), []);
+  assert.deepEqual(toggleMultipleAnswer(["sun", "water"], "unsure"), [
+    "unsure",
+  ]);
+  assert.deepEqual(toggleMultipleAnswer(["none"], "vibration"), ["vibration"]);
+  assert.deepEqual(toggleMultipleAnswer(["sun", "water"], "sun"), ["water"]);
+  assert.deepEqual(toggleMultipleAnswer(["sun"], "sun"), []);
   const changed = { ...baseline, clearance: "none" } as const;
   assert.equal(
-    evaluateMethodDraft(baseline, "tr")?.recommendation,
+    evaluateMethodDraft(baseline, "tr")?.recommendedMethod,
     "lamination",
   );
-  assert.equal(evaluateMethodDraft(changed, "tr")?.recommendation, "infusion");
+  assert.equal(
+    evaluateMethodDraft(changed, "tr")?.recommendedMethod,
+    "vacuum_infusion",
+  );
 });
 
 test("all locales have full reasoning for every recommendation", () => {
@@ -937,6 +993,10 @@ test("generated coverage exercises every pair and triple of valid choices plus 1
   const keys = methodQuizQuestions.map(({ name }) => name);
   const domains = methodQuizQuestions.map(({ name, options }) => {
     const values = Object.keys(options);
+    if (name === "purpose")
+      return Array.from({ length: 15 }, (_entry, index) =>
+        values.filter((_value, bit) => (index + 1) & (1 << bit)),
+      );
     if (name !== "environment") return values;
     const exclusive: string[] = values.filter((value) =>
       isExclusiveEnvironment(value as EnvironmentAnswer),
@@ -988,3 +1048,41 @@ test("generated coverage exercises every pair and triple of valid choices plus 1
   for (let i = 0; i < 10000; i++) verify(createSample());
   assert.ok(count > 55000, `checked ${count} combinations`);
 });
+
+test("the flow skips only coating clearance when the body flexes or an independent part is requested", () => {
+  const draft = { ...baseline, original: "replace" as const };
+  const stable = getMethodQuizQuestions(baseline).map(({ name }) => name);
+  assert.equal(stable.length, 13);
+  for (const changed of [draft, { ...baseline, flex: "mild" as const }]) {
+    assert.deepEqual(
+      getMethodQuizQuestions(changed).map(({ name }) => name),
+      stable.filter((name) => name !== "clearance"),
+    );
+    const sanitized = normalizeMethodDraft(changed);
+    assert.equal(sanitized.clearance, undefined);
+    assert.ok(evaluateMethodDraft(sanitized, "tr"));
+    const restored = {
+      ...sanitized,
+      original: "flexible",
+      flex: "rigid",
+    } as const;
+    assert.equal(getMethodQuizQuestions(restored).length, 13);
+    assert.equal(evaluateMethodDraft(restored, "tr"), null);
+  }
+  assert.deepEqual(toggleMultipleAnswer(["appearance"], "weight"), [
+    "appearance",
+    "weight",
+  ]);
+});
+
+scenario(
+  "verified excessive heat never becomes a production approval",
+  { heat: "extreme", original: "replace", safety: "critical" },
+  {
+    method: "vacuum_infusion",
+    status: "unsuitable_under_current_conditions",
+    supporting: ["criticalSafety", "unsuitableHeat"],
+    checks: ["heat"],
+  },
+  { thermal: "neither" },
+);

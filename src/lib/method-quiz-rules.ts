@@ -1,7 +1,6 @@
 import type { MethodAnswers, MethodQuestionName } from "./method-quiz-content";
 
-export type Method = "lamination" | "infusion";
-export type Recommendation = Method | "preserveOriginal";
+export type Method = "lamination" | "vacuum_infusion";
 
 /** Observations made on a physical part. The public adviser has none of these. */
 export type VerifiedPart = {
@@ -52,26 +51,23 @@ type Rule = {
     | ((answers: MethodAnswers) => MethodQuestionName[]);
   favors?: Method;
   excludes?: Method;
-  preserve?: true;
+  blocksProduction?: true;
+  engineering?: true;
   conditional?: true;
   checks?: readonly CheckId[];
 };
 
 export const isAppearanceGoal = ({ purpose }: MethodAnswers) =>
-  purpose === "appearance" || purpose === "sportLook";
+  purpose.includes("appearance");
 
 export const aimsToReduceWeight = ({ purpose, weight }: MethodAnswers) =>
-  purpose === "weight" || weight === "reduce" || weight === "minimum";
+  purpose.includes("weight") || weight === "reduce" || weight === "minimum";
 
-const wantsSeparatePart = ({ original }: MethodAnswers) =>
-  original === "retain" || original === "replace";
+export const hasIndependentGoal = (a: MethodAnswers) =>
+  a.original === "retain" || a.original === "replace" || aimsToReduceWeight(a);
 
-const hasIndependentGoal = (answers: MethodAnswers) =>
-  wantsSeparatePart(answers) ||
-  aimsToReduceWeight(answers) ||
-  (answers.purpose === "performance" &&
-    answers.original !== "coat" &&
-    answers.mounts !== "exact");
+const bodyFlexes = (a: MethodAnswers) =>
+  a.flex === "mild" || a.flex === "marked";
 
 const hasComplexMounts = ({ mounts }: MethodAnswers) =>
   mounts === "complex" || mounts === "exact";
@@ -98,7 +94,7 @@ export const methodRules = [
     category: "safety",
     evidence: ["safety"],
     when: (a) => a.safety === "critical",
-    preserve: true,
+    engineering: true,
     checks: ["role", "load"],
   },
   {
@@ -107,15 +103,17 @@ export const methodRules = [
     evidence: ["safety", "load"],
     when: (a) =>
       a.safety === "unsure" && (a.load === "unsure" || a.load === "high"),
-    preserve: true,
+    conditional: true,
     checks: ["role", "load"],
   },
   {
     id: "functionalFlex",
-    category: "safety",
+    category: "physical",
     evidence: ["flex"],
     when: (a) => a.flex === "functional",
-    preserve: true,
+    favors: "vacuum_infusion",
+    excludes: "lamination",
+    engineering: true,
     checks: ["flexFunction"],
   },
   {
@@ -131,7 +129,7 @@ export const methodRules = [
         a.load === "high" ||
         a.safety === "function" ||
         a.safety === "unsure"),
-    preserve: true,
+    engineering: true,
     checks: ["impact", "load"],
   },
   {
@@ -139,7 +137,7 @@ export const methodRules = [
     category: "safety",
     evidence: ["heat"],
     when: (_a, v) => v.thermal === "neither",
-    preserve: true,
+    blocksProduction: true,
     checks: ["heat"],
   },
   {
@@ -147,29 +145,15 @@ export const methodRules = [
     category: "safety",
     evidence: ["environment"],
     when: (_a, v) => v.chemical === "neither",
-    preserve: true,
+    blocksProduction: true,
     checks: ["chemical"],
-  },
-  {
-    id: "extremeHeat",
-    category: "safety",
-    evidence: ["heat"],
-    when: (a, v) =>
-      a.heat === "extreme" &&
-      !v.thermal &&
-      !hasIndependentGoal(a) &&
-      a.load !== "high",
-    preserve: true,
-    checks: ["heat"],
   },
   {
     id: "highLoad",
     category: "safety",
     evidence: ["load"],
     when: (a) => a.load === "high",
-    favors: "infusion",
-    excludes: "lamination",
-    conditional: true,
+    engineering: true,
     checks: ["load"],
   },
   {
@@ -185,7 +169,7 @@ export const methodRules = [
     category: "requirement",
     evidence: ["original"],
     when: (a) => a.original === "retain",
-    favors: "infusion",
+    favors: "vacuum_infusion",
     excludes: "lamination",
   },
   {
@@ -196,7 +180,7 @@ export const methodRules = [
         ? ["weight"]
         : ["purpose"],
     when: (a) => aimsToReduceWeight(a),
-    favors: "infusion",
+    favors: "vacuum_infusion",
     excludes: "lamination",
     checks: ["weight"],
   },
@@ -205,7 +189,7 @@ export const methodRules = [
     category: "requirement",
     evidence: ["original"],
     when: (a) => a.original === "replace",
-    favors: "infusion",
+    favors: "vacuum_infusion",
     excludes: "lamination",
   },
   {
@@ -214,14 +198,14 @@ export const methodRules = [
     evidence: ["original"],
     when: (_a, v) => v.mustUseOriginal === true,
     favors: "lamination",
-    excludes: "infusion",
+    excludes: "vacuum_infusion",
   },
   {
     id: "noClearance",
     category: "physical",
     evidence: ["clearance"],
     when: (a) => a.clearance === "none",
-    favors: "infusion",
+    favors: "vacuum_infusion",
     excludes: "lamination",
     conditional: true,
     checks: ["clearance"],
@@ -230,8 +214,8 @@ export const methodRules = [
     id: "thermalInfusion",
     category: "physical",
     evidence: ["heat"],
-    when: (_a, v) => v.thermal === "infusion",
-    favors: "infusion",
+    when: (_a, v) => v.thermal === "vacuum_infusion",
+    favors: "vacuum_infusion",
     excludes: "lamination",
     conditional: true,
     checks: ["heat"],
@@ -242,7 +226,7 @@ export const methodRules = [
     evidence: ["heat"],
     when: (_a, v) => v.thermal === "lamination",
     favors: "lamination",
-    excludes: "infusion",
+    excludes: "vacuum_infusion",
     conditional: true,
     checks: ["heat"],
   },
@@ -251,7 +235,7 @@ export const methodRules = [
     category: "physical",
     evidence: ["material"],
     when: (_a, v) => v.surface === "incompatible",
-    favors: "infusion",
+    favors: "vacuum_infusion",
     excludes: "lamination",
     conditional: true,
     checks: ["mounts"],
@@ -260,8 +244,8 @@ export const methodRules = [
     id: "flexAndImpact",
     category: "physical",
     evidence: ["flex", "impact"],
-    when: (a) => a.flex === "marked" && repeatedImpact(a),
-    favors: "infusion",
+    when: (a) => bodyFlexes(a) && repeatedImpact(a),
+    favors: "vacuum_infusion",
     excludes: "lamination",
     conditional: true,
     checks: ["flexFunction", "impact"],
@@ -271,10 +255,10 @@ export const methodRules = [
     category: "physical",
     evidence: ["flex", "environment"],
     when: (a) =>
-      a.flex === "marked" &&
+      bodyFlexes(a) &&
       !repeatedImpact(a) &&
       a.environment.includes("vibration"),
-    favors: "infusion",
+    favors: "vacuum_infusion",
     excludes: "lamination",
     conditional: true,
     checks: ["flexFunction", "vibration"],
@@ -284,34 +268,28 @@ export const methodRules = [
     category: "physical",
     evidence: ["flex"],
     when: (a) =>
-      a.flex === "marked" &&
+      bodyFlexes(a) &&
       !repeatedImpact(a) &&
       !a.environment.includes("vibration"),
-    favors: "infusion",
+    favors: "vacuum_infusion",
     excludes: "lamination",
     conditional: true,
     checks: ["flexFunction"],
   },
   {
-    id: "loadedPerformance",
-    category: "goal",
-    evidence: ["purpose", "load"],
+    id: "independentLoad",
+    category: "verification",
+    evidence: ["load", "original"],
     when: (a) =>
-      a.load === "light" &&
-      (a.purpose === "performance" || a.purpose === "durability"),
-    favors: "infusion",
-    conditional: true,
-    checks: ["load"],
+      (a.load === "light" || a.load === "high") && hasIndependentGoal(a),
+    engineering: true,
+    checks: ["load", "mounts"],
   },
   {
     id: "lightLoad",
     category: "verification",
     evidence: ["load"],
-    when: (a) =>
-      a.load === "unsure" ||
-      (a.load === "light" &&
-        a.purpose !== "performance" &&
-        a.purpose !== "durability"),
+    when: (a) => a.load === "unsure" || a.load === "light",
     conditional: true,
     checks: ["load"],
   },
@@ -352,33 +330,11 @@ export const methodRules = [
     favors: "lamination",
   },
   {
-    id: "appearancePerformance",
-    category: "goal",
-    evidence: (a) =>
-      a.original === "coat"
-        ? ["purpose", "original", "load"]
-        : ["purpose", "mounts", "load"],
-    when: (a) =>
-      a.purpose === "performance" &&
-      a.load === "none" &&
-      (a.original === "coat" || a.mounts === "exact") &&
-      !hasIndependentGoal(a),
-    favors: "lamination",
-  },
-  {
     id: "performanceDesign",
     category: "goal",
     evidence: ["purpose"],
-    when: (a) =>
-      a.purpose === "performance" &&
-      a.load !== "light" &&
-      !(
-        a.load === "none" &&
-        (a.original === "coat" || a.mounts === "exact") &&
-        !hasIndependentGoal(a)
-      ),
-    favors: "infusion",
-    conditional: true,
+    when: (a) => a.purpose.includes("performance"),
+    engineering: true,
     checks: ["load"],
   },
   {
@@ -419,7 +375,7 @@ export const methodRules = [
     id: "flexCheck",
     category: "verification",
     evidence: ["flex"],
-    when: (a) => a.flex === "mild" || a.flex === "unsure",
+    when: (a) => a.flex === "unsure",
     conditional: true,
     checks: ["flex"],
   },
@@ -427,8 +383,7 @@ export const methodRules = [
     id: "impactCheck",
     category: "verification",
     evidence: ["impact"],
-    when: (a) =>
-      (repeatedImpact(a) && a.flex !== "marked") || a.impact === "unsure",
+    when: (a) => (repeatedImpact(a) && !bodyFlexes(a)) || a.impact === "unsure",
     conditional: true,
     checks: ["impact"],
   },
@@ -488,8 +443,9 @@ export const methodRules = [
   {
     id: "serviceLife",
     category: "verification",
-    evidence: (a) => (a.purpose === "durability" ? ["purpose"] : ["priority"]),
-    when: (a) => a.purpose === "durability" || a.priority === "longevity",
+    evidence: (a) =>
+      a.purpose.includes("durability") ? ["purpose"] : ["priority"],
+    when: (a) => a.purpose.includes("durability") || a.priority === "longevity",
     checks: ["serviceLife"],
   },
   {

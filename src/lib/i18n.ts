@@ -112,9 +112,35 @@ const messages = {
     "Какой метод вам выбрать?",
   ],
   methodQuizIntro: [
-    "Her parçanın kullanım koşulları ve ihtiyaçları farklıdır. Birkaç kısa soruyu yanıtlayarak parçan için en uygun karbon fiber üretim yöntemini keşfet.",
-    "Each part has its own use and requirements. Answer a few short questions to find the carbon fibre manufacturing method that suits yours.",
-    "У каждой детали свои условия эксплуатации и требования. Ответьте на несколько коротких вопросов, чтобы подобрать способ изготовления.",
+    "Parçanın kullanım koşullarını ve beklentilerini belirleyerek senin için en uygun karbon fiber üretim yöntemini keşfet.",
+    "Find the carbon fibre manufacturing method that suits how you use your part and what you want to achieve.",
+    "Подберите способ изготовления из карбона с учётом условий эксплуатации детали и своих целей.",
+  ],
+  methodQuizStart: [
+    "Sana uygun yöntemi keşfet",
+    "Find the right method",
+    "Подобрать способ",
+  ],
+  methodQuizMultiple: [
+    "Birden fazla seçenek işaretleyebilirsin.",
+    "You can select more than one option.",
+    "Можно выбрать несколько вариантов.",
+  ],
+  methodQuizConclusion: ["Sonuç", "Conclusion", "Вывод"],
+  methodQuizStatusVerification: [
+    "Üretimden önce aşağıdaki koşullar doğrulanmalı. Bu yöntem öncelikli inceleme yaklaşımıdır.",
+    "Verify the conditions below before production. Assess this method first.",
+    "До производства проверьте указанные ниже условия. Этот метод стоит оценить первым.",
+  ],
+  methodQuizStatusEngineering: [
+    "Üretim ve kullanım için mühendislik hesabı ve gerekli testler tamamlanmalı. Bu yöntem öncelikli inceleme yaklaşımıdır.",
+    "Engineering checks and any necessary tests must be completed before production or use. Assess this method first.",
+    "До производства и эксплуатации нужны расчёты и необходимые испытания. Этот метод стоит оценить первым.",
+  ],
+  methodQuizStatusUnsuitable: [
+    "Mevcut koşullarda üretim uygun değil. Gerekli koşullar değişirse bu yöntemi önce incele.",
+    "Production is unsuitable under the current conditions. Assess this method first if the relevant conditions change.",
+    "В текущих условиях производство не подходит. Если условия изменятся, сначала оцените этот метод.",
   ],
   methodQuizStep: ["Soru", "Question", "Вопрос"],
   methodQuizBack: ["Geri", "Back", "Назад"],
@@ -139,25 +165,10 @@ const messages = {
     "Vacuum Infusion",
     "Вакуумная инфузия",
   ],
-  methodQuizResultPreserve: [
-    "Orijinal Parçanın Korunması",
-    "Keep the Original Part",
-    "Сохранение исходной детали",
-  ],
-  methodQuizConditional: [
-    "Öncelikli inceleme",
-    "First method to assess",
-    "Приоритет для оценки",
-  ],
   methodQuizReasonHeading: [
     "Neden bu yöntemi öneriyoruz?",
     "Why we recommend this method",
     "Почему мы рекомендуем этот метод",
-  ],
-  methodQuizPreserveReasonHeading: [
-    "Neden orijinal parçayı öneriyoruz?",
-    "Why we recommend keeping the original",
-    "Почему стоит сохранить исходную деталь",
   ],
   methodQuizAlternativeInfusion: [
     "Vakum infüzyonu neden ikinci planda?",
@@ -168,11 +179,6 @@ const messages = {
     "Laminasyon neden ikinci planda?",
     "Why is lamination the second choice?",
     "Почему ламинирование на втором месте?",
-  ],
-  methodQuizAlternativeBoth: [
-    "Karbon yöntemlerinin değerlendirmesi",
-    "How the carbon methods compare",
-    "Оценка обоих способов",
   ],
   methodQuizConditionsTitle: [
     "Kararımız hangi durumda değişebilir?",
@@ -195,9 +201,9 @@ const messages = {
     "Начать заново",
   ],
   methodQuizNote: [
-    "Bu öneri, verdiğin cevaplara dayalı bir ön değerlendirmedir. Nihai üretim yöntemi, parçanın fiziksel özellikleri ve kullanım koşulları incelendikten sonra belirlenir.",
-    "This is a preliminary assessment based on your answers. The final production method depends on the part’s physical properties and operating conditions.",
-    "Это предварительная оценка по вашим ответам. Окончательный метод определяют после проверки свойств детали и условий эксплуатации.",
+    "Bu öneri, verdiğin cevaplara dayalı bir ön değerlendirmedir. Nihai üretim uygunluğu, parçanın fiziksel özellikleri ve kullanım koşulları incelendikten sonra belirlenir.",
+    "This is a preliminary assessment based on your answers. Final production suitability depends on the part’s physical properties and operating conditions.",
+    "Это предварительная оценка по вашим ответам. Окончательную пригодность производства определяют после проверки свойств детали и условий эксплуатации.",
   ],
   homeChooseBrand: ["Markanı seç.", "Choose your brand.", "Выберите марку."],
   homeCustomTitle: [
