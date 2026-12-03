@@ -72,6 +72,7 @@ const legacyHomeTitles = {
 const homeServices = [
   {
     label: "homeLamination",
+    eyebrow: "homeLaminationEyebrow",
     title: "homeLaminationSubtitle",
     description: "homeLaminationDescription",
     image: "/images/process-lamination.svg",
@@ -79,6 +80,7 @@ const homeServices = [
   },
   {
     label: "homeInfusion",
+    eyebrow: "homeInfusionEyebrow",
     title: "homeInfusionSubtitle",
     description: "homeInfusionDescription",
     image: "/images/process-infusion.svg",
@@ -945,49 +947,53 @@ export function Storefront({
             </section>
             <section
               className="home-studio"
-              aria-labelledby="home-studio-title"
+              aria-labelledby="home-services-title"
             >
               <div className="home-studio-inner">
-                <div className="home-studio-intro">
-                  <h2 id="home-studio-title">
-                    <VisualText textKey="ui:homeStudioTitle" />
-                  </h2>
-                  <p>
-                    <VisualText textKey="ui:homeStudioIntro" />
-                  </p>
-                </div>
-                <section
+                <div
                   className="home-studio-methods"
                   id="hizmetler"
-                  aria-labelledby="home-services-title"
                   tabIndex={-1}
                 >
-                  <h2 id="home-services-title">
-                    <VisualText textKey="ui:homeServices" />
-                  </h2>
-                  <div className="home-studio-grid">
-                    {homeServices.map(
-                      ({ label, title, description, image, visualId }) => (
-                        <article className="home-studio-card" key={label}>
-                          <div className="home-studio-card-image">
-                            <Art src={image} alt="" visualId={visualId} />
-                          </div>
-                          <div className="home-studio-card-copy">
-                            <p className="home-studio-label">
-                              <VisualText textKey={`ui:${label}`} />
-                            </p>
-                            <h3>
-                              <VisualText textKey={`ui:${title}`} />
-                            </h3>
-                            <p>
-                              <VisualText textKey={`ui:${description}`} />
-                            </p>
-                          </div>
-                        </article>
-                      ),
-                    )}
-                  </div>
-                </section>
+                  <header className="home-studio-intro">
+                    <h2 className="eyebrow" id="home-services-title">
+                      <VisualText textKey="ui:homeServices" />
+                    </h2>
+                    <p>
+                      <VisualText textKey="ui:homeServicesIntro" />
+                    </p>
+                  </header>
+                  {homeServices.map(
+                    ({
+                      label,
+                      eyebrow,
+                      title,
+                      description,
+                      image,
+                      visualId,
+                    }) => (
+                      <article className="home-studio-scene" key={label}>
+                        <div className="home-studio-scene-image">
+                          <Art src={image} alt="" visualId={visualId} />
+                        </div>
+                        <div className="home-studio-scene-copy">
+                          <p className="eyebrow home-studio-scene-eyebrow">
+                            <VisualText textKey={`ui:${eyebrow}`} />
+                          </p>
+                          <h3>
+                            <VisualText textKey={`ui:${title}`} />
+                          </h3>
+                          <p className="home-studio-scene-description">
+                            <VisualText textKey={`ui:${description}`} />
+                          </p>
+                          <p className="home-studio-scene-method">
+                            <VisualText textKey={`ui:${label}`} />
+                          </p>
+                        </div>
+                      </article>
+                    ),
+                  )}
+                </div>
                 <MethodQuiz lang={lang} />
               </div>
             </section>

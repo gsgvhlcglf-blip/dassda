@@ -52,18 +52,14 @@ try {
       ),
     [
       "Karbonfiber uygulama ve üretim",
-      "Parçana özel karbonfiber",
+      "ÜRETİM YÖNTEMLERİ / 01—02",
       "Ürününü bulamadın mı?",
     ],
   );
   const studio = frame().locator("#main > .hero + .home-studio");
   assert.deepEqual(
     await studio.getByRole("heading", { level: 2 }).allTextContents(),
-    [
-      "Parçana özel karbonfiber",
-      "Parçan için iki seçenek",
-      "Sen hangisini seçmelisin?",
-    ],
+    ["ÜRETİM YÖNTEMLERİ / 01—02", "Sen hangisini seçmelisin?"],
   );
   assert.ok(
     await studio.evaluate(
@@ -79,38 +75,60 @@ try {
     0,
   );
   assert.equal(await studio.locator(".home-studio-video, video").count(), 0);
-  const images = studio.locator(".home-studio-card img");
+  const images = studio.locator(".home-studio-scene img");
   assert.equal(await images.count(), 2);
   await images.evaluateAll((items) =>
     Promise.all(items.map((image) => image.decode())),
   );
-  const cards = studio.locator(".home-studio-card");
-  assert.equal(await cards.count(), 2);
-  async function assertLandscapeCardImages() {
-    const layouts = await cards.evaluateAll((items) =>
-      items.map((card) => ({
-        width: card.clientWidth,
-        image: card
-          .querySelector(".home-studio-card-image")
-          .getBoundingClientRect()
-          .toJSON(),
-        copyTop: card
-          .querySelector(".home-studio-card-copy")
-          .getBoundingClientRect().top,
-      })),
+  const scenes = studio.locator(".home-studio-scene");
+  assert.equal(await scenes.count(), 2);
+  async function assertSceneLayout(stacked) {
+    const layouts = await scenes.evaluateAll((items) =>
+      items.map((scene) => {
+        const image = scene.querySelector(".home-studio-scene-image");
+        return {
+          box: scene.getBoundingClientRect().toJSON(),
+          image: image.getBoundingClientRect().toJSON(),
+          fit: getComputedStyle(image.querySelector("img")).objectFit,
+          copy: scene
+            .querySelector(".home-studio-scene-copy")
+            .getBoundingClientRect()
+            .toJSON(),
+        };
+      }),
     );
-    for (const { width, image, copyTop } of layouts) {
-      assert.ok(Math.abs(image.width - width) <= 1);
-      assert.ok(Math.abs(image.width - 2 * image.height) <= 1);
-      assert.ok(image.bottom <= copyTop);
+    assert.ok(layouts[0].box.bottom <= layouts[1].box.top);
+    for (const [index, { box, image, fit, copy }] of layouts.entries()) {
+      assert.equal(fit, "contain");
+      assert.ok(Math.abs(image.width / image.height - 2.25) < 0.01);
+      if (stacked) {
+        assert.ok(Math.abs(image.width - box.width) <= 1);
+        assert.ok(image.bottom < copy.top);
+      } else {
+        assert.ok(Math.abs(image.width / box.width - 0.64) < 0.01);
+        assert.ok(
+          Math.abs(image.top + image.height / 2 - copy.top - copy.height / 2) <=
+            1,
+        );
+        assert.ok(
+          index === 0 ? image.right < copy.left : copy.right < image.left,
+        );
+      }
     }
   }
-  const desktop = await cards.evaluateAll((items) =>
-    items.map((item) => item.getBoundingClientRect().toJSON()),
+  await assertSceneLayout(false);
+  assert.equal(
+    await frame()
+      .locator("body")
+      .evaluate(() => window.scrollY),
+    0,
   );
-  assert.equal(desktop[0].width, desktop[1].width);
-  assert.equal(desktop[0].top, desktop[1].top);
-  await assertLandscapeCardImages();
+  assert.equal(
+    await studio
+      .getByRole("checkbox", { name: "Görsel dönüşüm", exact: true })
+      .count(),
+    1,
+  );
   await frame().getByRole("button", { name: "Yöntemleri keşfet" }).click();
   const methodsHasFocus = () =>
     studio
@@ -120,15 +138,16 @@ try {
   const quiz = studio.locator(".home-studio-methods + .home-method-quiz");
   const answer = (name, value) =>
     quiz.locator(`input[name="${name}"][value="${value}"]`);
-  const start = quiz.getByRole("button", {
-    name: "Sana uygun yöntemi keşfet",
-    exact: true,
-  });
   const next = quiz.getByRole("button", { name: "Devam et", exact: true });
   const back = quiz.getByRole("button", { name: "Geri", exact: true });
   const result = quiz.locator(".method-quiz-result");
-  assert.equal(await quiz.locator("img, video, svg, a, fieldset").count(), 0);
-  await start.click();
+  assert.equal(await quiz.locator("img, video, svg, a").count(), 0);
+  assert.equal(
+    await quiz
+      .getByRole("button", { name: "Sana uygun yöntemi keşfet", exact: true })
+      .count(),
+    0,
+  );
   assert.ok(await next.isDisabled());
   assert.ok(
     await quiz
@@ -204,18 +223,43 @@ try {
   );
   assert.equal(
     await result.getByRole("heading", { name: "Sonuç", exact: true }).count(),
-    1,
+    0,
   );
   assert.equal(
     await result.locator("img, video, svg, a, input, form").count(),
     0,
   );
-  assert.equal(await result.locator("button").count(), 2);
+  assert.equal(
+    await result
+      .locator("button, .method-quiz-actions, .method-quiz-conclusion")
+      .count(),
+    0,
+  );
+  assert.ok(await result.locator(".method-quiz-note").isVisible());
+  assert.deepEqual(
+    await result
+      .locator(".method-quiz-context > section")
+      .evaluateAll((sections) =>
+        sections.map((section) => section.getAttribute("aria-labelledby")),
+      ),
+    [
+      "method-quiz-alternative-title",
+      "method-quiz-change-title",
+      "method-quiz-checks-title",
+    ],
+  );
   assert.notEqual(await quiz.getAttribute("data-no-analytics"), null);
 
-  await result
-    .getByRole("button", { name: "Cevaplarını düzenle", exact: true })
-    .click();
+  await choose("catalog");
+  await choose("home");
+  assert.equal(await quiz.locator("input:checked").count(), 0);
+  await answer("purpose", "appearance").check();
+  await answer("purpose", "durability").check();
+  await next.click();
+  await single("load", "none");
+  await back.click();
+  assert.ok(await answer("load", "none").isChecked());
+  await back.click();
   assert.ok(await answer("purpose", "appearance").isChecked());
   assert.ok(await answer("purpose", "durability").isChecked());
   await next.click();
@@ -232,8 +276,8 @@ try {
   await back.click();
   await single("flex", "functional");
   await single("impact", "rare");
-  assert.ok(await answer("environment", "sun").isChecked());
   await page.waitForTimeout(180);
+  await answer("environment", "sun").check();
   await next.click();
   await single("material", "rigidPlastic");
   await single("original", "replace");
@@ -259,13 +303,13 @@ try {
     await result.locator('[data-reason="tightClearance"]').count(),
     0,
   );
-  await result
-    .getByRole("button", { name: "Anketi yeniden başlat", exact: true })
-    .click();
-  assert.equal(await quiz.locator("fieldset").count(), 0);
-  await start.click();
-  assert.ok(await next.isDisabled());
-  assert.equal(await quiz.locator("input:checked").count(), 0);
+  assert.equal(
+    await result
+      .locator("button, .method-quiz-actions, .method-quiz-conclusion")
+      .count(),
+    0,
+  );
+  assert.ok(await result.locator(".method-quiz-note").isVisible());
   const request = frame().locator(
     "#main > .home-studio + .home-custom.quote-request",
   );
@@ -339,13 +383,7 @@ try {
       .evaluate((el) => el.scrollWidth),
     390,
   );
-  const mobile = await cards.evaluateAll((items) =>
-    items.map((item) => item.getBoundingClientRect().toJSON()),
-  );
-  assert.equal(mobile[0].width, mobile[1].width);
-  assert.equal(mobile[0].left, mobile[1].left);
-  assert.ok(mobile[0].bottom < mobile[1].top);
-  await assertLandscapeCardImages();
+  await assertSceneLayout(true);
   await page.screenshot({
     path: "/tmp/site-preview-mobile.png",
     fullPage: true,
@@ -357,6 +395,7 @@ try {
       .evaluate(() => innerWidth),
     768,
   );
+  await assertSceneLayout(true);
   await page.getByRole("button", { name: "Masaüstü", exact: true }).click();
   assert.equal(
     await frame()

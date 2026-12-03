@@ -49,13 +49,9 @@ function QuizReason({ reason }: { reason: MethodReason }) {
 function MethodQuizResult({
   result,
   heading,
-  onEdit,
-  onRestart,
 }: {
   result: MethodResult;
   heading: Ref<HTMLHeadingElement>;
-  onEdit: () => void;
-  onRestart: () => void;
 }) {
   const reasons = [result.primaryReason, ...result.supportingReasons];
   return (
@@ -104,19 +100,6 @@ function MethodQuizResult({
             ))}
           </section>
 
-          {result.requiredChecks.length > 0 && (
-            <section aria-labelledby="method-quiz-checks-title">
-              <h4 id="method-quiz-checks-title">
-                <VisualText textKey="ui:methodQuizChecksTitle" />
-              </h4>
-              <ul>
-                {result.requiredChecks.map(({ id, text }) => (
-                  <li key={id}>{text}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-
           {result.changeConditions.length > 0 && (
             <section aria-labelledby="method-quiz-change-title">
               <h4 id="method-quiz-change-title">
@@ -129,26 +112,22 @@ function MethodQuizResult({
               </ul>
             </section>
           )}
+
+          {result.requiredChecks.length > 0 && (
+            <section aria-labelledby="method-quiz-checks-title">
+              <h4 id="method-quiz-checks-title">
+                <VisualText textKey="ui:methodQuizChecksTitle" />
+              </h4>
+              <ul>
+                {result.requiredChecks.map(({ id, text }) => (
+                  <li key={id}>{text}</li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       </div>
 
-      <section
-        className="method-quiz-conclusion"
-        aria-labelledby="method-quiz-conclusion"
-      >
-        <h4 id="method-quiz-conclusion">
-          <VisualText textKey="ui:methodQuizConclusion" />
-        </h4>
-        <p>{result.finalConclusion}</p>
-      </section>
-      <div className="method-quiz-actions">
-        <button type="button" className="button" onClick={onEdit}>
-          <VisualText textKey="ui:methodQuizEdit" />
-        </button>
-        <button type="button" className="text-link" onClick={onRestart}>
-          <VisualText textKey="ui:methodQuizRestart" />
-        </button>
-      </div>
       <p className="method-quiz-note">
         <VisualText textKey="ui:methodQuizNote" />
       </p>
@@ -160,7 +139,7 @@ const transitionMs = 180;
 
 export function MethodQuiz({ lang }: { lang: Lang }) {
   const [answers, setAnswers] = useState<MethodDraft>({});
-  const [step, setStep] = useState(-1);
+  const [step, setStep] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const blockedUntil = useRef(0);
@@ -190,7 +169,6 @@ export function MethodQuiz({ lang }: { lang: Lang }) {
         0,
     );
     if (
-      step < 0 ||
       step === total ||
       bounds.top < topInset ||
       bounds.top >= window.innerHeight
@@ -250,32 +228,15 @@ export function MethodQuiz({ lang }: { lang: Lang }) {
       data-no-analytics
     >
       <div className="method-quiz-intro">
-        <h2
-          id="home-method-quiz-title"
-          ref={step < 0 ? heading : undefined}
-          tabIndex={step < 0 ? -1 : undefined}
-        >
+        <h2 id="home-method-quiz-title">
           <VisualText textKey="ui:methodQuizTitle" />
         </h2>
         <p>
           <VisualText textKey="ui:methodQuizIntro" />
         </p>
-        {step < 0 && (
-          <button className="button" type="button" onClick={() => navigate(0)}>
-            <VisualText textKey="ui:methodQuizStart" />
-          </button>
-        )}
       </div>
       {result ? (
-        <MethodQuizResult
-          result={result}
-          heading={heading}
-          onEdit={() => navigate(0)}
-          onRestart={() => {
-            setAnswers({});
-            navigate(-1);
-          }}
-        />
+        <MethodQuizResult result={result} heading={heading} />
       ) : (
         question && (
           <form

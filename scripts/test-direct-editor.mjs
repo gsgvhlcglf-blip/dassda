@@ -148,7 +148,7 @@ try {
     .getByRole("heading", { name: "İki sekmede aynı sonuç", exact: true })
     .waitFor();
   assert.equal(await frame().locator("#main > section").count(), 3);
-  assert.equal(await frame().locator(".home-studio-card").count(), 2);
+  assert.equal(await frame().locator(".home-studio-scene").count(), 2);
   await frame().locator("#home-services-title span").click();
   await page.waitForFunction(
     () =>
@@ -165,7 +165,7 @@ try {
   await dismissCookies(frame());
   await frame().locator("#home-services-title").waitFor();
   assert.equal(
-    await frame().locator("#home-services-title").innerText(),
+    await frame().locator("#home-services-title").textContent(),
     "Üretim yöntemlerimiz",
   );
   for (const view of [frame(), customer]) {
@@ -197,7 +197,7 @@ try {
     .click();
   await customer.locator(".request-simple-form").waitFor();
   await customer.locator(".header-wordmark").click();
-  await customer.locator(".home-studio-card").first().waitFor();
+  await customer.locator(".home-studio-scene").first().waitFor();
   await customer.setViewportSize({ width: 1440, height: 1000 });
   await customer.locator(".site-header a[href='/motosikletler']").click();
   await customer.locator(".brand-card").filter({ hasText: "YAMAHA" }).click();
