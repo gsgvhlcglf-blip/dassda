@@ -15,12 +15,9 @@ test("customer journey preserves cart and requires configured payment before sub
   await page.goto("/");
   await dismissCookies(page);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Detayda fark yarat",
+    "Karbonfiber uygulama ve üretim",
   );
-  await page
-    .getByRole("link", { name: "Motosikletini keşfet", exact: true })
-    .first()
-    .click();
+  await page.locator('.site-header a[href="/motosikletler"]').first().click();
   await page.locator(".brand-card").filter({ hasText: "YAMAHA" }).click();
   await expect(
     page.getByRole("heading", { name: "Modelinizi seçin." }),

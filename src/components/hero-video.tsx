@@ -6,8 +6,7 @@ import { VisualContext } from "@/lib/visual";
 import { browserVideoBlob } from "@/lib/hero-video";
 export function HeroVideo() {
   const fixedText = useSiteText();
-
-  const { heroVideo } = useContext(VisualContext);
+  const source = useContext(VisualContext).heroVideo?.src;
   const [src, setSrc] = useState(""),
     [failed, setFailed] = useState(false),
     [playing, setPlaying] = useState(false);
@@ -18,9 +17,9 @@ export function HeroVideo() {
     setSrc("");
     setFailed(false);
     setPlaying(false);
-    if (heroVideo) {
-      if (heroVideo.src.startsWith("idb:"))
-        browserVideoBlob(heroVideo.src)
+    if (source) {
+      if (source.startsWith("idb:"))
+        browserVideoBlob(source)
           .then((blob) => {
             if (active && blob) {
               url = URL.createObjectURL(blob);
@@ -30,13 +29,13 @@ export function HeroVideo() {
           .catch(() => {
             if (active) setFailed(true);
           });
-      else setSrc(heroVideo.src);
+      else setSrc(source);
     }
     return () => {
       active = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [heroVideo?.src]);
+  }, [source]);
   useEffect(() => {
     if (!src || !element.current) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -48,7 +47,7 @@ export function HeroVideo() {
     motion.addEventListener("change", apply);
     return () => motion.removeEventListener("change", apply);
   }, [src]);
-  if (!src || failed) return null;
+  if (!source || !src || failed) return null;
   return (
     <>
       <video

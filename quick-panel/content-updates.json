@@ -191,5 +191,31 @@
         "to": "İsteğe bağlı analiz her yeni ziyarette başlangıçta kapalıdır."
       }
     ]
+  },
+  {
+    "id": "2026-12-02-home-service-hero",
+    "table": "content",
+    "recordId": "home",
+    "changes": {},
+    "replacements": [
+      {
+        "field": "title",
+        "lang": "tr",
+        "from": "Detayda fark yarat.",
+        "to": "Karbonfiber uygulama ve üretim"
+      },
+      {
+        "field": "title",
+        "lang": "en",
+        "from": "Defined by detail.",
+        "to": "Carbon fibre application and manufacturing"
+      },
+      {
+        "field": "title",
+        "lang": "ru",
+        "from": "Совершенство в деталях.",
+        "to": "Нанесение карбона и производство деталей"
+      }
+    ]
   }
 ]

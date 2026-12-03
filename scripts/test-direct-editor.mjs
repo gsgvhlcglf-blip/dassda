@@ -1,5 +1,5 @@
 import { dismissCookies } from "./test-cookie-helper.mjs";
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const browser = await chromium.launch({
@@ -7,6 +7,37 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
 });
 const key = "kuzmin.workspace.gsgvhlcglf-blip.dassda.v1";
+// A half-second VP8 clip encoded with ffmpeg for upload and playback checks.
+const bannerVideoFile = {
+  name: "ornek-banner.webm",
+  mimeType: "video/webm",
+  buffer: Buffer.from(
+    "GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAILEU2bdLpNu4tTq4QVSalmU6yBoU" +
+      "27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEjTbuMU6uEHFO7a1OsggH17AEAAAAAAABZAAAAAAAAAAAAAAAAAAAA" +
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+      "AAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuNy4xMDNXQYxMYXZmNjEuNy4xMDNEiYhAf0AAAAAAABZUrmvIrgEA" +
+      "AAAAAAA/14EBc8WI9oMhdOuVJdacgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4QO5rKA4JCwgRi6gRCagQJVsIRVuY" +
+      "EBElTDZ/tzc59jwIBnyJlFo4dFTkNPREVSRIeMTGF2ZjYxLjcuMTAzc3PWY8CLY8WI9oMhdOuVJdZnyKFFo4dFTkNP" +
+      "REVSRIeUTGF2YzYxLjE5LjEwMSBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAwLjUwMDAwMDAwMAAfQ7Z1ze" +
+      "eBAKOrgQAAgFACAJ0BKhgAEAAARwiFhYiZhIgCAgJ081TCCAD+/uJP9cyzOFefAKObgQD6ANEBAAUQrAAYDNDNWNuU" +
+      "cCgg/vCZrwuAHFO7a5G7j7OBALeK94EB8YIBo/CBAw==",
+    "base64",
+  ),
+};
+
+async function assertBannerPlayback(view) {
+  const video = view.locator(".hero video");
+  await video.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      video.evaluate(
+        (element) =>
+          element.currentSrc.startsWith("blob:") && element.readyState >= 2,
+      ),
+    )
+    .toBe(true);
+}
+
 try {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
@@ -15,7 +46,7 @@ try {
     errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   if (process.env.TEST_PROVIDER) {
-    const loader = `<html><body><script>(async()=>{const html=await(await fetch(location.search.slice(1))).text();const doc=new DOMParser().parseFromString(html,'text/html');const scripts=[...doc.scripts].map(s=>s.textContent);doc.querySelectorAll('script').forEach(s=>s.remove());document.open();document.write(doc.documentElement.outerHTML);document.close();for(const text of scripts){const script=document.createElement('script');script.textContent=text;document.body.appendChild(script);}})()</script></body></html>`;
+    const loader = `<html><body><script>(async()=>{const html=await(await fetch(location.search.slice(1))).text();const doc=new DOMParser().parseFromString(html,'text/html');const source=new URL(location.search.slice(1));if(source.pathname.endsWith('/store.html')){const base=doc.createElement('base');base.href=source.href;doc.head.prepend(base);}const scripts=[...doc.scripts].map(s=>s.textContent);doc.querySelectorAll('script').forEach(s=>s.remove());document.open();document.write(doc.documentElement.outerHTML);document.close();for(const text of scripts){const script=document.createElement('script');script.textContent=text;document.body.appendChild(script);}})()</script></body></html>`;
     await context.route("https://htmlpreview.github.io/**", (route) =>
       route.fulfill({ contentType: "text/html", body: loader }),
     );
@@ -65,21 +96,34 @@ try {
     () =>
       document
         .querySelector(".site-direct-editor")
-        ?.getAttribute("data-edit-key") === "ui:explore",
+        ?.getAttribute("data-edit-key") === "ui:homeExploreMethods",
   );
-  await page.getByLabel("Seçili metni düzenle").fill("Motosikletimi seç");
+  await page.getByLabel("Seçili metni düzenle").fill("Hizmetleri incele");
   await frame()
     .locator(".hero .button")
-    .filter({ hasText: "Motosikletimi seç" })
+    .filter({ hasText: "Hizmetleri incele" })
     .waitFor();
   await frame()
     .locator(".hero-video-canvas")
     .click({ position: { x: 1000, y: 100 } });
   await page.locator("#site-hero-video").waitFor({ state: "attached" });
   assert.equal(await page.locator("#site-photo").count(), 0);
+  assert.equal(await page.locator("#site-studio-video").count(), 0);
   assert.equal(await frame().locator(".hero img").count(), 0);
+  await page.locator("#site-hero-video").setInputFiles(bannerVideoFile);
+  await assertBannerPlayback(frame());
+  // Share an actual saved asset with the legacy studio field before reloading.
+  const legacyStudioSource = await page.evaluate((key) => {
+    const storageKey = key + ".design";
+    const design = JSON.parse(localStorage.getItem(storageKey));
+    design.studioVideo = { ...design.heroVideo, name: "eski-ozel-uretim.webm" };
+    localStorage.setItem(storageKey, JSON.stringify(design));
+    return design.studioVideo.src;
+  }, key);
+  assert.match(legacyStudioSource, /^idb:/);
   await page.reload();
   await dismissCookies(frame());
+  await assertBannerPlayback(frame());
   await frame().locator(".hero h1").waitFor();
   assert.equal(
     await frame().locator(".hero h1").innerText(),
@@ -90,6 +134,7 @@ try {
   await page.getByRole("button", { name: "Müşteri önizlemesi ↗" }).click();
   const customer = await popupPromise;
   customer.on("pageerror", (e) => errors.push(e.message));
+  await assertBannerPlayback(customer);
   await customer.locator(".hero h1").waitFor();
   assert.equal(
     await customer.locator(".hero h1").innerText(),
@@ -102,33 +147,38 @@ try {
   await customer
     .getByRole("heading", { name: "İki sekmede aynı sonuç", exact: true })
     .waitFor();
-  assert.equal(await frame().locator("#main > section").count(), 4);
-  assert.equal(
-    await frame().locator(".home-photo-slot,.home-photo-grid").count(),
-    0,
-  );
-  assert.equal(await frame().locator(".home-brands .brand-card").count(), 3);
-  await frame().locator("#home-brands-title").click();
+  assert.equal(await frame().locator("#main > section").count(), 3);
+  assert.equal(await frame().locator(".home-studio-scene").count(), 2);
+  await frame().locator("#home-services-title span").click();
   await page.waitForFunction(
     () =>
       document
         .querySelector(".site-direct-editor")
-        ?.getAttribute("data-edit-key") === "slot:home.brands.title",
+        ?.getAttribute("data-edit-key") === "ui:homeServices",
   );
-  await page.getByLabel("Seçili metni düzenle").fill("Motosiklet markanı seç.");
+  await page.getByLabel("Seçili metni düzenle").fill("Üretim yöntemlerimiz");
   await customer
-    .locator("#home-brands-title")
-    .filter({ hasText: "Motosiklet markanı seç." })
+    .locator("#home-services-title")
+    .filter({ hasText: "Üretim yöntemlerimiz" })
     .waitFor();
   await page.reload();
   await dismissCookies(frame());
-  await frame().locator("#home-brands-title").waitFor();
+  await frame().locator("#home-services-title").waitFor();
   assert.equal(
-    await frame().locator("#home-brands-title").innerText(),
-    "Motosiklet markanı seç.",
+    await frame().locator("#home-services-title").textContent(),
+    "Üretim yöntemlerimiz",
   );
+  for (const view of [frame(), customer]) {
+    const studio = view.locator(".home-studio");
+    await expect(
+      studio.locator(
+        '.home-studio-video, video, [data-visual-image="home.studio.photo"]',
+      ),
+    ).toHaveCount(0);
+    await expect(studio.getByRole("button", { name: /video/i })).toHaveCount(0);
+  }
   await customer.screenshot({
-    path: "/tmp/home-brand-desktop.png",
+    path: "/tmp/home-studio-desktop.png",
     fullPage: true,
   });
   await customer.setViewportSize({ width: 390, height: 844 });
@@ -138,15 +188,18 @@ try {
     ),
   );
   await customer.screenshot({
-    path: "/tmp/home-brand-mobile.png",
+    path: "/tmp/home-studio-mobile.png",
     fullPage: true,
   });
-  await customer.locator(".home-custom .button").click();
+  await customer
+    .locator(".home-custom.quote-request")
+    .getByRole("link", { name: "Talep oluştur", exact: true })
+    .click();
   await customer.locator(".request-simple-form").waitFor();
   await customer.locator(".header-wordmark").click();
-  await customer.locator(".home-brands .brand-card").first().waitFor();
+  await customer.locator(".home-studio-scene").first().waitFor();
   await customer.setViewportSize({ width: 1440, height: 1000 });
-  await customer.locator(".hero .button").click();
+  await customer.locator(".site-header a[href='/motosikletler']").click();
   await customer.locator(".brand-card").filter({ hasText: "YAMAHA" }).click();
   await customer.locator(".model-card").filter({ hasText: "MT-25" }).click();
   await customer.getByRole("link", { name: "2022–2026", exact: true }).click();
@@ -192,7 +245,7 @@ try {
   assert.deepEqual(errors, []);
   await page.screenshot({ path: "/tmp/direct-editor.png", fullPage: true });
   console.log(
-    "PASS: homepage brand cards/custom request link, editable headings/reload/customer sync, direct editing, customer journey and cart persistence.",
+    "PASS: homepage studio and request link, editable headings/reload/customer sync, direct editing, customer journey and cart persistence.",
   );
 } finally {
   await browser.close();

@@ -1,5 +1,6 @@
 import { storeSettings } from "./settings";
 import type { Lang } from "./types";
+import { methodQuizQuestionMessages } from "./method-quiz-content";
 const messages = {
   bestsellersEmpty: [
     "Vitrin alanı hazır. Veri panelindeki En çok satanlar bölümünden yayındaki ürünlerini seç; önizlemede fotoğraflarına tıklayıp değiştir.",
@@ -56,6 +57,132 @@ const messages = {
     "Sözleşmeler ve politikalar",
     "Agreements and policies",
     "Соглашения и политики",
+  ],
+  homeServiceHero: [
+    "Karbonfiber uygulama ve üretim",
+    "Carbon fibre application and manufacturing",
+    "Нанесение карбона и производство деталей",
+  ],
+  homeExploreMethods: [
+    "Yöntemleri keşfet",
+    "Explore the methods",
+    "Посмотреть методы",
+  ],
+  homeServices: [
+    "ÜRETİM YÖNTEMLERİ / 01—02",
+    "PRODUCTION METHODS / 01—02",
+    "МЕТОДЫ ПРОИЗВОДСТВА / 01—02",
+  ],
+  homeServicesIntro: [
+    "Her parçaya, ihtiyacına uygun yaklaşım.",
+    "An approach tailored to what each part needs.",
+    "Подход с учётом задач каждой детали.",
+  ],
+  homeLamination: ["LAMİNASYON", "LAMINATION", "ЛАМИНИРОВАНИЕ"],
+  homeLaminationEyebrow: [
+    "01 / MEVCUT PARÇANIN DÖNÜŞÜMÜ",
+    "01 / TRANSFORMING THE EXISTING PART",
+    "01 / ПРЕОБРАЖЕНИЕ ИСХОДНОЙ ДЕТАЛИ",
+  ],
+  homeLaminationSubtitle: [
+    "Mevcut olanı\ndönüştür.",
+    "Transform\nwhat you have.",
+    "Преобразите\nсвою деталь.",
+  ],
+  homeLaminationDescription: [
+    "Mevcut parçanın görünen yüzeyine gerçek karbon fiber uyguluyoruz. Orijinal bağlantı noktalarını, arka yüzeyini ve montaj yapısını koruyarak parçana yeni bir karakter kazandırıyoruz.",
+    "We apply genuine carbon fibre to the visible surface. The original mounting points, back surface and fit are retained while the part takes on a new character.",
+    "Наносим настоящий карбон на видимую поверхность. Исходные крепления, обратная сторона и посадка сохраняются, а деталь приобретает новый характер.",
+  ],
+  homeInfusion: ["VAKUM İNFÜZYONU", "VACUUM INFUSION", "ВАКУУМНАЯ ИНФУЗИЯ"],
+  homeInfusionEyebrow: [
+    "02 / BAĞIMSIZ PARÇA ÜRETİMİ",
+    "02 / MAKING A STANDALONE PART",
+    "02 / ИЗГОТОВЛЕНИЕ ОТДЕЛЬНОЙ ДЕТАЛИ",
+  ],
+  homeInfusionSubtitle: [
+    "Yeniden\nüret.",
+    "Make it\nanew.",
+    "Создайте\nзаново.",
+  ],
+  homeInfusionDescription: [
+    "Kalıp içerisinde, mevcut parçanın yerine kullanılabilecek bağımsız bir karbon fiber parça üretiyoruz. Parçanın yapısını, ağırlığını ve fiziksel özelliklerini kullanım amacına göre değerlendiriyoruz. Reçineyi karbon kumaşa vakumla aktarıyoruz.",
+    "We use a mould to produce a standalone carbon fibre replacement. We assess its construction, weight and physical properties for how the part will be used. Vacuum draws resin through the carbon fabric.",
+    "Изготавливаем в форме отдельную карбоновую деталь на замену исходной. Оцениваем конструкцию, вес и физические свойства с учётом использования. Вакуум протягивает смолу через углеткань.",
+  ],
+  ...methodQuizQuestionMessages,
+  methodQuizTitle: [
+    "Sen hangisini seçmelisin?",
+    "Which method should you choose?",
+    "Какой метод вам выбрать?",
+  ],
+  methodQuizIntro: [
+    "Parçanın kullanım koşullarını ve beklentilerini belirleyerek senin için en uygun karbon fiber üretim yöntemini keşfet.",
+    "Find the carbon fibre manufacturing method that suits how you use your part and what you want to achieve.",
+    "Подберите способ изготовления из карбона с учётом условий эксплуатации детали и своих целей.",
+  ],
+  methodQuizMultiple: [
+    "Birden fazla seçenek işaretleyebilirsin.",
+    "You can select more than one option.",
+    "Можно выбрать несколько вариантов.",
+  ],
+  methodQuizStatusUnsuitable: [
+    "Bu gereksinimler birlikte karşılanamadığı sürece üretim önermiyoruz.",
+    "We do not recommend production unless these requirements can be met together.",
+    "Мы не рекомендуем производство, пока эти требования нельзя выполнить одновременно.",
+  ],
+  methodQuizIncompatibleThermal: [
+    "Mevcut koşullarda gereken sıcaklık dayanımını bağımsız parça için doğrulayamadığımızdan üretim önermiyoruz.",
+    "We do not recommend production because the required heat resistance has not been verified for a standalone part.",
+    "Мы не рекомендуем производство, поскольку нужная термостойкость отдельной детали не подтверждена.",
+  ],
+  methodQuizIncompatibleOriginal: [
+    "Orijinal parçanın kullanımda kalması gerektiği için bağımsız üretimi mevcut koşullarda önermiyoruz.",
+    "We do not recommend standalone production under these conditions because the original must stay in use.",
+    "В этих условиях мы не рекомендуем отдельную деталь, поскольку оригинал должен остаться в эксплуатации.",
+  ],
+  methodQuizStep: ["Soru", "Question", "Вопрос"],
+  methodQuizBack: ["Geri", "Back", "Назад"],
+  methodQuizNext: ["Devam et", "Continue", "Продолжить"],
+  methodQuizSubmit: [
+    "Tavsiyeni gör",
+    "See your recommendation",
+    "Посмотреть рекомендацию",
+  ],
+  methodQuizRecommendation: [
+    "Tavsiyemiz",
+    "Our recommendation",
+    "Наша рекомендация",
+  ],
+  methodQuizResultLamination: [
+    "Karbon Fiber Laminasyon",
+    "Carbon Fibre Lamination",
+    "Карбоновое ламинирование",
+  ],
+  methodQuizResultInfusion: [
+    "Vakum İnfüzyonu",
+    "Vacuum Infusion",
+    "Вакуумная инфузия",
+  ],
+  methodQuizReasonHeading: [
+    "Neden bu yöntemi öneriyoruz?",
+    "Why we recommend this method",
+    "Почему мы рекомендуем этот метод",
+  ],
+  methodQuizAlternativeInfusion: [
+    "Vakum infüzyonu neden ikinci planda?",
+    "Why is vacuum infusion the second choice?",
+    "Почему вакуумная инфузия на втором месте?",
+  ],
+  methodQuizAlternativeLamination: [
+    "Laminasyon neden ikinci planda?",
+    "Why is lamination the second choice?",
+    "Почему ламинирование на втором месте?",
+  ],
+  methodQuizNote: [
+    "Bu tavsiyeyi yanıtların üzerinden hazırladık. Üretime uygunluğu parçanı ve kullanım koşullarını inceledikten sonra belirliyoruz.",
+    "We prepared this preliminary recommendation from your answers. We determine production suitability after assessing the part and how it is used.",
+    "Мы подготовили предварительную рекомендацию по вашим ответам. Пригодность к производству определяем после проверки детали и условий её эксплуатации.",
   ],
   homeChooseBrand: ["Markanı seç.", "Choose your brand.", "Выберите марку."],
   homeCustomTitle: [

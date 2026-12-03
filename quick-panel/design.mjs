@@ -1,4 +1,4 @@
-/** @returns {{texts: Record<string, Record<string, string>>, images: Record<string, string>, heroVideo?: import("../src/lib/hero-video").HeroVideoAsset, logoScales: Record<string, number>, logoOffsets: Record<string,{x:number,y:number}>, photography: import("../src/lib/photography").Photography, photoFrames: Record<string,import("../src/lib/photography").PhotoFrame>}} */
+/** @returns {{texts: Record<string, Record<string, string>>, images: Record<string, string>, heroVideo?: import("../src/lib/hero-video").HeroVideoAsset, studioVideo?: import("../src/lib/hero-video").HeroVideoAsset, logoScales: Record<string, number>, logoOffsets: Record<string,{x:number,y:number}>, photography: import("../src/lib/photography").Photography, photoFrames: Record<string,import("../src/lib/photography").PhotoFrame>}} */
 export function validateDesign(value) {
   if (value == null)
     return {
@@ -34,8 +34,9 @@ export function validateDesign(value) {
     },
     photoFrames: {},
   };
-  if (value.heroVideo != null) {
-    const video = value.heroVideo;
+  for (const slot of ["heroVideo", "studioVideo"]) {
+    const video = value[slot];
+    if (video == null) continue;
     let safeSource = false;
     if (video && typeof video.src === "string" && video.src.length <= 2048) {
       safeSource =
@@ -65,13 +66,18 @@ export function validateDesign(value) {
       video.size > 50 * 1024 * 1024
     )
       throw Error(
-        "Banner videosu geçersiz. MP4/WebM ve en fazla 50 MB kullanın.",
+        (slot === "heroVideo" ? "Banner videosu" : "Özel üretim videosu") +
+          " geçersiz. MP4/WebM ve en fazla 50 MB kullanın.",
       );
-    result.heroVideo = {
+    const disabled = slot === "studioVideo" ? video.disabled : undefined;
+    if (disabled !== undefined && typeof disabled !== "boolean")
+      throw Error("Özel üretim videosunun gösterim ayarı geçersiz.");
+    result[slot] = {
       src: video.src,
       name: video.name,
       mime: video.mime,
       size: video.size,
+      ...(disabled !== undefined ? { disabled } : {}),
     };
   }
   for (const lang of ["tr", "en", "ru"]) {

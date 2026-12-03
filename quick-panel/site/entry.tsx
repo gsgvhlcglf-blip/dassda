@@ -31,13 +31,19 @@ const regions: [string, string, string][] = [
     "home.hero.description",
     "Ana sayfa · Ana açıklama",
   ],
-  [".hero .button", "home.hero.button", "Ana sayfa · Alışveriş düğmesi"],
+  [
+    ".hero .button",
+    "home.hero.button",
+    "Ana sayfa · Yöntemleri keşfet düğmesi",
+  ],
   [".hero", "home.hero", "Ana sayfa · Banner videosu"],
-  [".home-brands h2", "home.brands.title", "Ana sayfa · Markanı seç başlığı"],
-  [".home-brands .brand-word", "home.brand.logo", "Ana sayfa · Marka logosu"],
-  [".home-brands .brand-card", "home.brand", "Ana sayfa · Marka bağlantısı"],
-  [".home-bestsellers", "home.bestsellers", "Ana sayfa · En çok satanlar"],
-  [".home-brands", "home.brands", "Ana sayfa · Marka seçimi"],
+  [
+    ".home-studio-intro",
+    "home.studio.intro",
+    "Ana sayfa · Özel üretim tanıtımı",
+  ],
+  ["#hizmetler", "home.services", "Ana sayfa · Üretim yöntemleri"],
+  [".home-method-quiz", "home.method.quiz", "Ana sayfa · Yöntem seçimi anketi"],
   [
     ".quote-request:not(.home-custom)",
     "request.quote",
@@ -357,16 +363,13 @@ function App() {
   }, [route]);
   function navigate(url: string, push = true) {
     const next = new URL(url, "https://kuzmin.preview");
-    if (
-      config.standalone &&
-      push &&
-      location.hash !== "#" + next.pathname + next.search
-    )
-      history.pushState(
-        null,
-        "",
-        location.pathname + location.search + "#" + next.pathname + next.search,
-      );
+    const routeHash = "#" + next.pathname + next.search;
+    if (config.standalone && push && location.hash !== routeHash) {
+      // HTMLPreview inserts a <base> pointing to GitHub's raw file origin.
+      const address = new URL(location.href);
+      address.hash = routeHash;
+      history.pushState(null, "", address.href);
+    }
     const requested = next.searchParams.get("lang");
     setLanguage(resolveStoreLanguage(requested));
     setRoute(next);
@@ -454,6 +457,7 @@ function App() {
           live={false}
           preview
           previewQuery={route.search}
+          previewAssets={config.assets}
           onNavigate={navigate}
         />
       </SiteTextLanguage.Provider>

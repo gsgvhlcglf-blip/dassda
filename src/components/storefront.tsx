@@ -1,8 +1,8 @@
 "use client";
 import { VisualText, useSiteText } from "./visual-text";
 import { CustomCarbonPage } from "./request-pages";
-import { HomeBestsellers } from "./home-bestsellers";
 import { QuoteRequest } from "./quote-request";
+import { MethodQuiz } from "./method-quiz";
 import { FooterNavigation } from "./footer-navigation";
 import { ProductPrice } from "./product-price";
 import {
@@ -63,6 +63,37 @@ import {
   motorcycleRangeFitment,
   yearRangeText,
 } from "@/lib/motorcycle-selection";
+const legacyHomeTitles = {
+  tr: "Detayda fark yarat.",
+  en: "Defined by detail.",
+  ru: "Совершенство в деталях.",
+};
+
+const homeServices = [
+  {
+    label: "homeLamination",
+    eyebrow: "homeLaminationEyebrow",
+    title: "homeLaminationSubtitle",
+    description: "homeLaminationDescription",
+    image: "/images/process-lamination.svg",
+    visualId: "home.studio.lamination",
+  },
+  {
+    label: "homeInfusion",
+    eyebrow: "homeInfusionEyebrow",
+    title: "homeInfusionSubtitle",
+    description: "homeInfusionDescription",
+    image: "/images/process-infusion.svg",
+    visualId: "home.studio.infusion",
+  },
+] as const;
+
+function scrollToHomeServices() {
+  const services = document.getElementById("hizmetler");
+  services?.focus({ preventScroll: true });
+  services?.scrollIntoView();
+}
+
 function modelSearchText(value: string) {
   return value
     .toLocaleLowerCase("tr")
@@ -97,6 +128,27 @@ function Art({
     />
   );
 }
+function HomeStudioImage({
+  image,
+  visualId,
+  previewAssets,
+}: {
+  image: string;
+  visualId: string;
+  previewAssets?: Readonly<Record<string, string>>;
+}) {
+  const source = useVisualImage(visualId, image) || image;
+  return (
+    <div className="home-studio-scene-image">
+      <img
+        src={previewAssets?.[source] || source}
+        alt=""
+        data-visual-image={visualId}
+      />
+    </div>
+  );
+}
+
 function BrandVisual({
   id,
   name,
@@ -135,11 +187,13 @@ export function Storefront({
   live,
   preview = false,
   previewQuery,
+  previewAssets,
   onNavigate,
 }: {
   customer?: CustomerView | null;
   preview?: boolean;
   previewQuery?: string;
+  previewAssets?: Readonly<Record<string, string>>;
   onNavigate?: (url: string) => void;
   catalog: Catalog;
   segments: string[];
@@ -822,6 +876,7 @@ export function Storefront({
     );
   };
   const home = c.content.find((r) => r.key === "home");
+  const homeTitle = home?.title[lang];
   return (
     <>
       <a className="skip-link" href="#main">
@@ -900,27 +955,73 @@ export function Storefront({
               <div className="hero-shade" />
               <div className="hero-content">
                 <h1 data-edit-text={home && `content:${home.id}:title`}>
-                  {home?.title[lang] || "Detayda fark yarat."}
+                  {homeTitle && homeTitle !== legacyHomeTitles[lang]
+                    ? homeTitle
+                    : t("homeServiceHero")}
                 </h1>
-                <Link className="button" href={href("/motosikletler")}>
-                  {<VisualText textKey={"ui:" + "explore"} />}
-                  <ArrowUpRight size={16} />
-                </Link>
+                <button
+                  className="button"
+                  type="button"
+                  onClick={scrollToHomeServices}
+                >
+                  <VisualText textKey="ui:homeExploreMethods" />
+                </button>
               </div>
             </section>
             <section
-              className="home-brands"
-              aria-labelledby="home-brands-title"
+              className="home-studio"
+              aria-labelledby="home-services-title"
             >
-              <h2
-                id="home-brands-title"
-                data-visual-text="slot:home.brands.title"
-              >
-                {copy("home.brands.title", t("homeChooseBrand"))}
-              </h2>
-              {brandCards(true)}
+              <div className="home-studio-inner">
+                <div
+                  className="home-studio-methods"
+                  id="hizmetler"
+                  tabIndex={-1}
+                >
+                  <header className="home-studio-intro">
+                    <h2 className="eyebrow" id="home-services-title">
+                      <VisualText textKey="ui:homeServices" />
+                    </h2>
+                    <p>
+                      <VisualText textKey="ui:homeServicesIntro" />
+                    </p>
+                  </header>
+                  {homeServices.map(
+                    ({
+                      label,
+                      eyebrow,
+                      title,
+                      description,
+                      image,
+                      visualId,
+                    }) => (
+                      <article className="home-studio-scene" key={label}>
+                        <HomeStudioImage
+                          image={image}
+                          visualId={visualId}
+                          previewAssets={previewAssets}
+                        />
+                        <div className="home-studio-scene-copy">
+                          <p className="eyebrow home-studio-scene-eyebrow">
+                            <VisualText textKey={`ui:${eyebrow}`} />
+                          </p>
+                          <h3>
+                            <VisualText textKey={`ui:${title}`} />
+                          </h3>
+                          <p className="home-studio-scene-description">
+                            <VisualText textKey={`ui:${description}`} />
+                          </p>
+                          <p className="home-studio-scene-method">
+                            <VisualText textKey={`ui:${label}`} />
+                          </p>
+                        </div>
+                      </article>
+                    ),
+                  )}
+                </div>
+                <MethodQuiz lang={lang} />
+              </div>
             </section>
-            <HomeBestsellers catalog={c} lang={lang} />
             <QuoteRequest home lang={lang} />
           </>
         ) : s[0] === "motosikletler" ? (
