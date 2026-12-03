@@ -457,6 +457,7 @@ function App() {
           live={false}
           preview
           previewQuery={route.search}
+          previewAssets={config.assets}
           onNavigate={navigate}
         />
       </SiteTextLanguage.Provider>

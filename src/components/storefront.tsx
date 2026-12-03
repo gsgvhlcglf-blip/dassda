@@ -128,6 +128,27 @@ function Art({
     />
   );
 }
+function HomeStudioImage({
+  image,
+  visualId,
+  previewAssets,
+}: {
+  image: string;
+  visualId: string;
+  previewAssets?: Readonly<Record<string, string>>;
+}) {
+  const source = useVisualImage(visualId, image) || image;
+  return (
+    <div className="home-studio-scene-image">
+      <img
+        src={previewAssets?.[source] || source}
+        alt=""
+        data-visual-image={visualId}
+      />
+    </div>
+  );
+}
+
 function BrandVisual({
   id,
   name,
@@ -166,11 +187,13 @@ export function Storefront({
   live,
   preview = false,
   previewQuery,
+  previewAssets,
   onNavigate,
 }: {
   customer?: CustomerView | null;
   preview?: boolean;
   previewQuery?: string;
+  previewAssets?: Readonly<Record<string, string>>;
   onNavigate?: (url: string) => void;
   catalog: Catalog;
   segments: string[];
@@ -973,9 +996,11 @@ export function Storefront({
                       visualId,
                     }) => (
                       <article className="home-studio-scene" key={label}>
-                        <div className="home-studio-scene-image">
-                          <Art src={image} alt="" visualId={visualId} />
-                        </div>
+                        <HomeStudioImage
+                          image={image}
+                          visualId={visualId}
+                          previewAssets={previewAssets}
+                        />
                         <div className="home-studio-scene-copy">
                           <p className="eyebrow home-studio-scene-eyebrow">
                             <VisualText textKey={`ui:${eyebrow}`} />

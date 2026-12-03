@@ -3131,14 +3131,10 @@ body:has(.product-lightbox[open]) { overflow: hidden; }
   grid-row: 1;
 }
 
-.home-studio-scene-image {
-  position: relative;
-  aspect-ratio: 2.25;
-  background: #14181b;
-}
-
 .home-studio-scene-image img {
-  object-fit: contain;
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .home-studio-scene-copy h3 {

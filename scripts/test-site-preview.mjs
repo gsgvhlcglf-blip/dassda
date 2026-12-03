@@ -85,11 +85,13 @@ try {
   async function assertSceneLayout(stacked) {
     const layouts = await scenes.evaluateAll((items) =>
       items.map((scene) => {
-        const image = scene.querySelector(".home-studio-scene-image");
+        const media = scene.querySelector(".home-studio-scene-image");
+        const image = media.querySelector("img");
         return {
           box: scene.getBoundingClientRect().toJSON(),
           image: image.getBoundingClientRect().toJSON(),
-          fit: getComputedStyle(image.querySelector("img")).objectFit,
+          media: media.getBoundingClientRect().toJSON(),
+          naturalRatio: image.naturalWidth / image.naturalHeight,
           copy: scene
             .querySelector(".home-studio-scene-copy")
             .getBoundingClientRect()
@@ -98,9 +100,14 @@ try {
       }),
     );
     assert.ok(layouts[0].box.bottom <= layouts[1].box.top);
-    for (const [index, { box, image, fit, copy }] of layouts.entries()) {
-      assert.equal(fit, "contain");
-      assert.ok(Math.abs(image.width / image.height - 2.25) < 0.01);
+    for (const [
+      index,
+      { box, image, media, naturalRatio, copy },
+    ] of layouts.entries()) {
+      assert.ok(Math.abs(image.width / image.height - naturalRatio) < 0.01);
+      assert.ok(Math.abs(image.width - media.width) <= 1);
+      assert.ok(Math.abs(image.height - media.height) <= 1);
+      assert.ok(Math.abs(image.top - media.top) <= 1);
       if (stacked) {
         assert.ok(Math.abs(image.width - box.width) <= 1);
         assert.ok(image.bottom < copy.top);
