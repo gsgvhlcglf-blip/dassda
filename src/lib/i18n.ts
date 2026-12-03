@@ -126,20 +126,20 @@ const messages = {
     "You can select more than one option.",
     "Можно выбрать несколько вариантов.",
   ],
-  methodQuizStatusVerification: [
-    "Üretimden önce aşağıdaki koşullar doğrulanmalı. Bu yöntem öncelikli inceleme yaklaşımıdır.",
-    "Verify the conditions below before production. Assess this method first.",
-    "До производства проверьте указанные ниже условия. Этот метод стоит оценить первым.",
-  ],
-  methodQuizStatusEngineering: [
-    "Üretim ve kullanım için mühendislik hesabı ve gerekli testler tamamlanmalı. Bu yöntem öncelikli inceleme yaklaşımıdır.",
-    "Engineering checks and any necessary tests must be completed before production or use. Assess this method first.",
-    "До производства и эксплуатации нужны расчёты и необходимые испытания. Этот метод стоит оценить первым.",
-  ],
   methodQuizStatusUnsuitable: [
-    "Mevcut koşullarda üretim uygun değil. Gerekli koşullar değişirse bu yöntemi önce incele.",
-    "Production is unsuitable under the current conditions. Assess this method first if the relevant conditions change.",
-    "В текущих условиях производство не подходит. Если условия изменятся, сначала оцените этот метод.",
+    "Bu gereksinimler birlikte karşılanamadığı sürece üretim önermiyoruz.",
+    "We do not recommend production unless these requirements can be met together.",
+    "Мы не рекомендуем производство, пока эти требования нельзя выполнить одновременно.",
+  ],
+  methodQuizIncompatibleThermal: [
+    "Mevcut koşullarda gereken sıcaklık dayanımını bağımsız parça için doğrulayamadığımızdan üretim önermiyoruz.",
+    "We do not recommend production because the required heat resistance has not been verified for a standalone part.",
+    "Мы не рекомендуем производство, поскольку нужная термостойкость отдельной детали не подтверждена.",
+  ],
+  methodQuizIncompatibleOriginal: [
+    "Orijinal parçanın kullanımda kalması gerektiği için bağımsız üretimi mevcut koşullarda önermiyoruz.",
+    "We do not recommend standalone production under these conditions because the original must stay in use.",
+    "В этих условиях мы не рекомендуем отдельную деталь, поскольку оригинал должен остаться в эксплуатации.",
   ],
   methodQuizStep: ["Soru", "Question", "Вопрос"],
   methodQuizBack: ["Geri", "Back", "Назад"],
@@ -179,20 +179,10 @@ const messages = {
     "Why is lamination the second choice?",
     "Почему ламинирование на втором месте?",
   ],
-  methodQuizConditionsTitle: [
-    "Kararımız hangi durumda değişebilir?",
-    "What could change the recommendation?",
-    "Когда рекомендация может измениться?",
-  ],
-  methodQuizChecksTitle: [
-    "Dikkat edilmesi gerekenler",
-    "What to check",
-    "На что обратить внимание",
-  ],
   methodQuizNote: [
-    "Bu öneri, verdiğin cevaplara dayalı bir ön değerlendirmedir. Nihai üretim uygunluğu, parçanın fiziksel özellikleri ve kullanım koşulları incelendikten sonra belirlenir.",
-    "This is a preliminary assessment based on your answers. Final production suitability depends on the part’s physical properties and operating conditions.",
-    "Это предварительная оценка по вашим ответам. Окончательную пригодность производства определяют после проверки свойств детали и условий эксплуатации.",
+    "Bu tavsiyeyi yanıtların üzerinden hazırladık. Üretime uygunluğu parçanı ve kullanım koşullarını inceledikten sonra belirliyoruz.",
+    "We prepared this preliminary recommendation from your answers. We determine production suitability after assessing the part and how it is used.",
+    "Мы подготовили предварительную рекомендацию по вашим ответам. Пригодность к производству определяем после проверки детали и условий её эксплуатации.",
   ],
   homeChooseBrand: ["Markanı seç.", "Choose your brand.", "Выберите марку."],
   homeCustomTitle: [

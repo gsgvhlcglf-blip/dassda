@@ -31,11 +31,40 @@ const alternatives = {
   vacuum_infusion: "methodQuizAlternativeInfusion",
 } as const;
 
-const statuses = {
-  verification_required: "methodQuizStatusVerification",
-  engineering_validation_required: "methodQuizStatusEngineering",
-  unsuitable_under_current_conditions: "methodQuizStatusUnsuitable",
-} as const;
+// Keep technical diagnostics in the recommendation model. Show only factors
+// that explain the choice or materially affect safe and suitable production.
+const relevantReasons = new Set<MethodReason["id"]>([
+  "retainOriginal",
+  "lessWeight",
+  "newPart",
+  "useOriginal",
+  "noClearance",
+  "thermalInfusion",
+  "thermalLamination",
+  "surfaceIncompatible",
+  "functionalFlex",
+  "flexAndImpact",
+  "flexAndVibration",
+  "markedFlex",
+  "mountsOriginal",
+  "coatingSelected",
+  "visualGoal",
+  "preserveFeatures",
+  "knownSurface",
+  "impactCheck",
+  "criticalSafety",
+  "unknownSafety",
+  "impactAndLoad",
+  "unsuitableHeat",
+  "unsuitableChemical",
+  "highLoad",
+  "independentLoad",
+  "uncertainRole",
+  "performanceDesign",
+  "heatCheck",
+  "tightClearance",
+  "surfaceCheck",
+]);
 
 function QuizReason({ reason }: { reason: MethodReason }) {
   return (
@@ -53,7 +82,42 @@ function MethodQuizResult({
   result: MethodResult;
   heading: Ref<HTMLHeadingElement>;
 }) {
-  const reasons = [result.primaryReason, ...result.supportingReasons];
+  const candidates = [result.primaryReason, ...result.supportingReasons];
+  const available = new Set(candidates.map(({ id }) => id));
+  const reasons = candidates.filter(
+    ({ id, evidence }, index) =>
+      index === 0 ||
+      (relevantReasons.has(id) &&
+        (id !== "impactCheck" ||
+          evidence.some(
+            (fact) =>
+              fact.question === "impact" && fact.answers.includes("strong"),
+          )) &&
+        !(
+          id === "heatCheck" &&
+          (available.has("thermalLamination") ||
+            available.has("thermalInfusion") ||
+            available.has("unsuitableHeat"))
+        ) &&
+        !(id === "visualGoal" && available.has("coatingSelected")) &&
+        !(
+          id === "independentLoad" &&
+          (available.has("highLoad") || available.has("criticalSafety"))
+        )),
+  );
+  const conflict = result.conflictingFactors.find(
+    ({ id }) => id === "thermalLamination" || id === "useOriginal",
+  );
+  const incompatibleCopy =
+    conflict?.id === "thermalLamination"
+      ? "methodQuizIncompatibleThermal"
+      : conflict?.id === "useOriginal"
+        ? "methodQuizIncompatibleOriginal"
+        : "methodQuizStatusUnsuitable";
+  const showIncompatibleConditions =
+    result.productionStatus === "unsuitable_under_current_conditions" &&
+    !available.has("unsuitableHeat") &&
+    !available.has("unsuitableChemical");
   return (
     <div
       className="method-quiz-result"
@@ -68,11 +132,6 @@ function MethodQuizResult({
           <VisualText textKey={`ui:${titles[result.recommendedMethod]}`} />
         </h3>
         <p>{result.introduction}</p>
-        {result.productionStatus !== "preliminary" && (
-          <p className="method-quiz-production-status">
-            <VisualText textKey={`ui:${statuses[result.productionStatus]}`} />
-          </p>
-        )}
       </header>
 
       <div className="method-quiz-assessment">
@@ -81,51 +140,28 @@ function MethodQuizResult({
             <VisualText textKey="ui:methodQuizReasonHeading" />
           </h4>
           <ol className="method-quiz-reasons">
-            {reasons.map((reason) => (
+            {reasons.map((reason, index) => (
               <li key={reason.id}>
                 <QuizReason reason={reason} />
+                {index === 0 && showIncompatibleConditions && (
+                  <p className="method-quiz-incompatible">
+                    <VisualText textKey={`ui:${incompatibleCopy}`} />
+                  </p>
+                )}
               </li>
             ))}
           </ol>
         </section>
 
-        <div className="method-quiz-context">
-          <section aria-labelledby="method-quiz-alternative-title">
-            <h4 id="method-quiz-alternative-title">
-              <VisualText textKey={`ui:${alternatives[result.alternative]}`} />
-            </h4>
-            <p>{result.alternativeExplanation}</p>
-            {result.conflictingFactors.map((reason) => (
-              <QuizReason key={reason.id} reason={reason} />
-            ))}
-          </section>
-
-          {result.changeConditions.length > 0 && (
-            <section aria-labelledby="method-quiz-change-title">
-              <h4 id="method-quiz-change-title">
-                <VisualText textKey="ui:methodQuizConditionsTitle" />
-              </h4>
-              <ul>
-                {result.changeConditions.map(({ id, text }) => (
-                  <li key={id}>{text}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {result.requiredChecks.length > 0 && (
-            <section aria-labelledby="method-quiz-checks-title">
-              <h4 id="method-quiz-checks-title">
-                <VisualText textKey="ui:methodQuizChecksTitle" />
-              </h4>
-              <ul>
-                {result.requiredChecks.map(({ id, text }) => (
-                  <li key={id}>{text}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
+        <section
+          className="method-quiz-context"
+          aria-labelledby="method-quiz-alternative-title"
+        >
+          <h4 id="method-quiz-alternative-title">
+            <VisualText textKey={`ui:${alternatives[result.alternative]}`} />
+          </h4>
+          <p>{result.alternativeExplanation}</p>
+        </section>
       </div>
 
       <p className="method-quiz-note">

@@ -15,9 +15,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Безопасность работы детали",
     ],
     detail: [
-      "Parçanın kırılması veya yerinden çıkması güvenliği etkileyebilir. Kaplama parçanın taşıma kapasitesini artırmaz. Bağımsız bir parçanın güvenli çalışması da tasarım ve testle doğrulanana kadar orijinali kullanmaya devam et.",
-      "Failure or detachment can affect safety. A surface layer does not increase load capacity. Keep the original until the safe operation of a replacement can be demonstrated through design and testing.",
-      "Поломка или отсоединение может повлиять на безопасность. Покрытие не увеличивает несущую способность. Используйте исходную деталь, пока безопасность замены не подтверждена расчётами и испытаниями.",
+      "Hasar sürüşü veya kullanıcı güvenliğini etkileyebileceği için parçanın görevini ve maruz kaldığı yükleri inceliyoruz. Üretimden önce mühendislik hesabı ve gerekli testlerle güvenliğini doğruluyoruz.",
+      "Because failure can affect rider or user safety, we assess the part’s function and loads. We verify safety through engineering and the necessary tests before production.",
+      "Поскольку поломка может повлиять на безопасность, мы оцениваем назначение и нагрузки детали. До производства подтверждаем безопасность расчётами и необходимыми испытаниями.",
     ],
   },
   unknownSafety: {
@@ -27,9 +27,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Назначение детали пока неясно",
     ],
     detail: [
-      "Parçanın güvenlikte nasıl bir rol oynadığı belirsiz ve taşıdığı yük de önemsiz sayılamaz. Önce parçanın işlevini ve yükünü belirle. Bu sırada orijinalini kullanmaya devam et.",
-      "The safety function is unclear and the load cannot be disregarded. Identify what the part does and what it supports before changing the original.",
-      "Роль детали в обеспечении безопасности неясна, и её нагрузку нельзя игнорировать. Сначала определите назначение и нагрузку, сохранив исходную деталь.",
+      "Parçanın güvenlik açısından görevini ve taşıdığı yükü henüz bilmiyoruz. Yöntemin uygulanabilirliğini belirlemek için önce bu iki bilgiyi netleştiriyoruz.",
+      "The safety role and load are still unknown. We establish both before deciding whether the method can be applied.",
+      "Роль детали в безопасности и нагрузка пока неизвестны. Мы уточняем их, прежде чем определять применимость метода.",
     ],
   },
   functionalFlex: {
@@ -39,9 +39,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Детали необходима гибкость",
     ],
     detail: [
-      "Parça işini yapabilmek için esniyor. Mevcut yüzeye karbon eklemek bu hareketi kısıtlayabilir veya kaplamaya zarar verebilir. Kalıptan yeni bir parçanın da aynı esnekliği sağlayacağı tasarım ve test olmadan söylenemez.",
-      "The part flexes to do its job. A carbon layer could restrict that movement or become damaged. A moulded replacement would need design and testing to show that it can retain the required flexibility.",
-      "Гибкость необходима для работы детали. Карбоновый слой может ограничить движение или повредиться. Для новой детали из формы необходимы расчёты и испытания на нужную гибкость.",
+      "Gövdenin çalışması için esnemesi gerektiğinden vakum infüzyonuyla bağımsız bir tasarımı değerlendiriyoruz. Yeni parçanın gereken hareketi sağlayabildiğini üretimden önce doğruluyoruz.",
+      "Because the body needs to flex, we assess a standalone design made by vacuum infusion. We design the material structure for that movement and verify flexibility by testing.",
+      "Поскольку корпусу нужна гибкость, мы рассматриваем отдельную деталь методом инфузии. Проектируем структуру под нужное движение и проверяем гибкость испытаниями.",
     ],
   },
   impactAndLoad: {
@@ -51,9 +51,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Удары нужно оценивать вместе с назначением детали",
     ],
     detail: [
-      "Güçlü veya tekrarlanan darbeler parçanın yükünü ya da çevresindeki parçalarla birlikte çalışmasını etkileyebilir. Kaplamanın veya yeni kompozit parçanın bu koşullarda güvenle çalışacağı doğrulanana kadar orijinali kullan.",
-      "Strong or repeated impacts can affect the loads the part carries or how it works with nearby parts. Keep the original until a coating or replacement is shown to handle those conditions safely.",
-      "Сильные или повторяющиеся удары могут влиять на нагрузку и совместную работу с соседними деталями. Сохраните оригинал, пока безопасность покрытия или замены не подтверждена.",
+      "Belirttiğin darbeleri parçanın taşıdığı yük ve çalışma biçimiyle birlikte değerlendiriyoruz. Uygulamaya geçmeden önce bu koşulları mühendislik hesabı ve gerekli testlerle doğruluyoruz.",
+      "We assess the reported impacts alongside the part’s loads and function. We use engineering checks and the necessary tests to verify those conditions before production.",
+      "Мы оцениваем указанные удары вместе с нагрузкой и функцией детали. До производства проверяем эти условия расчётами и испытаниями.",
     ],
   },
   unsuitableHeat: {
@@ -63,9 +63,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Рабочая температура выходит за допустимые пределы",
     ],
     detail: [
-      "İncelenen iki yöntem için de bu çalışma sıcaklığına uygun bir malzeme sistemi doğrulanamadı. Reçine çalışma sırasında yumuşayabilir veya özelliklerini kaybedebilir. Orijinali kullanmaya devam et.",
-      "No suitable material system was verified for either method at the operating temperature. Resin can soften or lose properties in service. Keep using the original part.",
-      "Для обоих методов не подтверждена система материалов, подходящая для этой температуры. Смола может размягчиться или потерять свойства. Продолжайте использовать исходную деталь.",
+      "Ölçülen sıcaklığa her iki yöntem için de uygun bir malzeme sistemi bulunmadığından mevcut koşullarda üretim önermiyoruz.",
+      "We do not recommend production under the current conditions because neither method has a suitable material system at the measured temperature.",
+      "Мы не рекомендуем производство в этих условиях: для измеренной температуры подходящей системы материалов нет ни у одного метода.",
     ],
   },
   unsuitableChemical: {
@@ -75,9 +75,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Химическое воздействие ограничивает оба метода",
     ],
     detail: [
-      "Gerekli kimyasal dayanım iki yöntem için de sağlanamıyorsa kaplama veya yeni parça kullanım sırasında bozulabilir. Günlük koşullarına uygun bir malzeme sistemi doğrulanana kadar orijinali koru.",
-      "If neither method can handle the required chemical exposure, a coating or replacement could degrade in use. Keep the original until a material system is verified for your conditions.",
-      "Если ни один способ не обеспечивает нужную химическую стойкость, покрытие или новая деталь могут разрушаться. Сохраните оригинал до подтверждения подходящей системы материалов.",
+      "Belirtilen temasa iki yöntemle de uygun kimyasal dayanımı sağlayamadığımız için mevcut koşullarda üretim önermiyoruz.",
+      "We do not recommend production under the current conditions because neither method meets the chemical resistance required for the stated exposure.",
+      "Мы не рекомендуем производство в этих условиях, поскольку ни один метод не обеспечивает требуемую химическую стойкость.",
     ],
   },
   highLoad: {
@@ -87,9 +87,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Постоянная или высокая нагрузка",
     ],
     detail: [
-      "Yüzey kaplaması taşıma kapasitesini artırmaz. Kaplama yapılacaksa mevcut parçanın işlevi korunmalı. Yeni parça düşünülüyorsa yükleri güvenle karşılayabileceği hesap ve testle doğrulanmalı.",
-      "A surface finish does not increase load capacity. A coating must preserve the part's function. A replacement needs engineering and testing to verify that it can carry the load safely.",
-      "Покрытие не увеличивает несущую способность. При нанесении покрытия нужно сохранить функцию детали. Безопасность замены под нагрузкой подтверждают расчётами и испытаниями.",
+      "Laminasyonu görünüm için değerlendirirken mevcut parçanın taşıyıcı görevini koruyoruz. Bağımsız bir parça tasarladığımızda yükleri ve bağlantılara aktarılan kuvvetleri hesap ve testlerle doğruluyoruz.",
+      "When assessing lamination for appearance, we preserve the existing part’s load-bearing function. For a standalone part, we verify the loads and forces at its mounts through engineering and testing.",
+      "При оценке ламинирования для изменения внешнего вида мы сохраняем несущую функцию оригинала. Для отдельной детали проверяем нагрузки и усилия в креплениях расчётами и испытаниями.",
     ],
   },
   independentLoad: {
@@ -99,9 +99,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Отдельная деталь под нагрузкой",
     ],
     detail: [
-      "Bağımsız parçanın yükü ve bağlantılara aktarılan kuvvetleri karşılayabildiği hesap ve testle doğrulanmalı.",
-      "Engineering and testing must verify that the new part can carry the load and transmit forces through its mounts.",
-      "Расчётами и испытаниями нужно подтвердить, что новая деталь выдерживает нагрузку и передаёт усилия на крепления.",
+      "Yük taşıyan bağımsız parçanın yapısını ve bağlantılarını kullanım koşullarına göre tasarlıyoruz. Yük aktarımını ve gerekli dayanımı üretimden önce doğruluyoruz.",
+      "We design the standalone part and its mounts for the stated service loads. We verify load transfer and strength before production.",
+      "Мы проектируем отдельную деталь и её крепления под рабочие нагрузки. До производства проверяем передачу усилий и прочность.",
     ],
   },
   uncertainRole: {
@@ -111,9 +111,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Уточните назначение детали",
     ],
     detail: [
-      "Parçanın arızalanması başka bir işlevi etkileyebilir veya bu etki henüz net olmayabilir. Değişiklikten önce parçanın ne yaptığını ve neye bağlandığını kontrol etmek gerekir.",
-      "Failure could affect another function, or its effect is not clear yet. Check what the part does and what it attaches to before changing it.",
-      "Отказ может повлиять на другую функцию, или его влияние пока неясно. До изменений уточните назначение детали и её крепления.",
+      "Parçanın çevresindeki bileşenlerle nasıl çalıştığını inceliyoruz. Uygulamayı planlamadan önce bu görevi ve değişmesi durumunda ortaya çıkabilecek etkileri belirliyoruz.",
+      "We examine how the part works with surrounding components. We establish its role and the effect of changing it before planning production.",
+      "Мы изучаем работу детали с соседними компонентами и выясняем её роль и последствия изменений до планирования производства.",
     ],
   },
   retainOriginal: {
@@ -123,9 +123,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Сохранение оригинала без изменений",
     ],
     detail: [
-      "Laminasyonda karbon doğrudan orijinal yüzeye uygulanır. Vakum infüzyonuyla ayrı bir parça üretilir. Orijinale zarar vermeyen bir kalıp hazırlığıyla orijinalini değiştirmeden saklayabilirsin.",
-      "Lamination applies carbon directly to the original surface. Vacuum infusion creates a separate part. A moulding plan that protects the original lets you keep it unmodified.",
-      "При ламинировании карбон наносят на исходную поверхность. При инфузии создают отдельную деталь. Подготовка формы без повреждения оригинала позволяет сохранить его без изменений.",
+      "Orijinalini değiştirmeden saklayabilmen için vakum infüzyonuyla ayrı bir parça üretiyoruz.",
+      "We use vacuum infusion to make a separate part so you can keep your original untouched.",
+      "Мы изготавливаем отдельную деталь методом инфузии, чтобы вы могли сохранить оригинал без изменений.",
     ],
   },
   lessWeight: {
@@ -135,9 +135,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Снижение веса детали",
     ],
     detail: [
-      "Laminasyon mevcut parçaya karbon ve reçine ekler. Vakum infüzyonuyla üretilen ayrı parçanın malzemesi ve kalınlığı ağırlık hedefiyle birlikte tasarlanabilir. Yeni parçanın daha hafif olup olmadığını iki parçayı tartarak doğrula.",
-      "Lamination adds carbon and resin to the existing part. A separate infused part can be designed with weight in mind. Weigh both parts to confirm whether the replacement is lighter.",
-      "Ламинирование добавляет карбон и смолу к исходной детали. Отдельную деталь можно спроектировать с учётом веса. Чтобы подтвердить снижение веса, взвесьте обе детали.",
+      "Vakum infüzyonunda yeni parçanın ağırlığını mevcut gövdeden bağımsız tasarlıyoruz. Bu sayede daha hafif parça hedefini üretim yaklaşımının başında ele alabiliyoruz.",
+      "With vacuum infusion we design the new part’s weight independently of the original body. That lets us consider your lower-weight goal from the start.",
+      "При инфузии мы проектируем вес отдельно от исходного корпуса и поэтому учитываем цель по снижению веса с самого начала.",
     ],
   },
   newPart: {
@@ -147,9 +147,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Изготовление отдельной детали",
     ],
     detail: [
-      "İstediğin parça, karbon yüzeyin altında orijinale ihtiyaç duymadan kullanılabilmeli. Kalıp içinde ayrı bir parça üreten vakum infüzyonu bu hedefe uyar. Laminasyon mevcut parçanın yüzeyini değiştirir.",
-      "You want a part that works without the original underneath. Vacuum infusion produces a separate part in a mould. Lamination changes the surface of the part you already have.",
-      "Вам нужна деталь, которая работает без исходной основы. Вакуумная инфузия создаёт отдельную деталь в форме. Ламинирование изменяет поверхность существующей детали.",
+      "Vakum infüzyonuyla istediğin karbon fiber parçayı mevcut gövdeden bağımsız üretiyoruz. Yapısını kullanım amacına göre tasarlıyoruz.",
+      "With vacuum infusion we make your carbon fibre part independently of the original body. We design its structure for how you’ll use it.",
+      "Методом инфузии мы изготавливаем деталь независимо от исходного корпуса и проектируем её под назначение.",
     ],
   },
   useOriginal: {
@@ -159,9 +159,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Сохранение исходной детали в эксплуатации",
     ],
     detail: [
-      "Orijinal parçanın kullanımda kalması gerekiyorsa laminasyon yalnızca görünen yüzeyde dönüşüm yapar. İnfüzyon ayrı bir parça üretir ve orijinal bu yeni parçanın altyapısı olarak kullanılmaz.",
-      "If the original must stay in use, lamination changes only its visible surface. Infusion makes a separate part without the original as its base.",
-      "Если оригинал должен остаться в эксплуатации, ламинирование меняет только видимую поверхность. Инфузия создаёт отдельную деталь без оригинальной основы.",
+      "Mevcut parçanın kullanımda kalması gerekiyorsa görünen yüzeye laminasyon uygulamayı değerlendiriyoruz. Böylece orijinal gövde ve bağlantı yapısı yerinde kalıyor.",
+      "Where the existing part must stay in service, we assess lamination on the visible face. That retains the original body and mounts.",
+      "Если оригинал должен остаться в эксплуатации, мы рассматриваем ламинирование видимой поверхности, сохраняя корпус и крепления.",
     ],
   },
   noClearance: {
@@ -171,9 +171,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Зазор вокруг видимой поверхности",
     ],
     detail: [
-      "Arka bağlantılar aynı kalsa bile karbon ve reçine görünen yüzeye kalınlık ekler. Bu artış mevcut aralığa sığmayabilir. Kalıptan ayrı parça üretmek dış ölçüyü tasarlama olanağı verir. Montaj provası gerekir.",
-      "Even with unchanged rear mounts, carbon and resin make the visible surface thicker. That extra thickness may not fit. A separate moulded part lets you design the outer dimensions and confirm the fit with a trial assembly.",
-      "Даже при прежних креплениях карбон и смола увеличивают толщину видимой поверхности. Зазора может не хватить. Отдельная деталь из формы позволяет задать наружные размеры и проверить посадку.",
+      "Görünen yüzeydeki boşluk ek kaplama kalınlığını karşılamadığı için vakum infüzyonuyla ayrı bir gövdeyi değerlendiriyoruz. Dış ölçüleri mevcut montaj alanına göre belirliyoruz.",
+      "Because there is no room for a surface layer, we assess a separate body made by infusion. We design its external dimensions around the available mounting space.",
+      "Поскольку места для дополнительной толщины нет, мы рассматриваем отдельный корпус методом инфузии. Задаём его наружные размеры с учётом места установки.",
     ],
   },
   thermalInfusion: {
@@ -183,9 +183,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Термостойкость исходной основы",
     ],
     detail: [
-      "Mevcut altyapının kaplama için gereken sıcaklık koşullarına uygun olmadığı doğrulandı. Vakum infüzyonu ayrı bir yapı tasarlamaya olanak verir. Nihai parçanın gerçek sıcaklıkta işlevini koruduğu doğrulanmalı.",
-      "The existing base was found unsuitable for the heat conditions of a coated part. Vacuum infusion allows a separate structure. Confirm that the finished part retains its function at the actual temperature.",
-      "Подтверждено, что имеющаяся основа не подходит для покрытия при этой температуре. Инфузия позволяет спроектировать отдельную деталь. Проверьте её работу при фактической температуре.",
+      "Doğrulanan çalışma sıcaklığı mevcut altyapıyla kaplamayı sınırlıyor. Vakum infüzyonuyla ayrı bir gövdeyi değerlendiriyor, yeni parçanın o sıcaklıkta çalışabilmesini doğruluyoruz.",
+      "The verified temperature limits coating on the current base. We assess a standalone infused body and specify its material system for the measured heat.",
+      "Подтверждённая температура ограничивает покрытие исходной основы. Мы оцениваем отдельный корпус методом инфузии и выбираем материалы под измеренную температуру.",
     ],
   },
   thermalLamination: {
@@ -195,9 +195,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Термостойкость оригинальной основы",
     ],
     detail: [
-      "Isı koşullarında mevcut parçaya uygun bir kaplama yaklaşımı değerlendirilebiliyor. Bu yaklaşım orijinal altyapıyı korur. Yeni parçanın aynı sıcaklıkta çalışması ayrıca doğrulanmalıdır.",
-      "Under these heat conditions the original can be considered with a compatible coating system. That retains the existing base. A replacement would require its own validation at the same temperature.",
-      "При этих температурах можно оценить совместимое покрытие оригинала. Оно сохраняет основу. Для отдельной детали потребуется отдельная проверка при той же температуре.",
+      "Mevcut altyapıyla uyumlu bir kaplama sistemi belirlediğimiz için laminasyonu öne alıyoruz. Uygulamanın bu sıcaklığa uygunluğunu üretimden önce doğruluyoruz.",
+      "We prioritise lamination because we identified a coating system compatible with the existing base. We verify that the finish is suitable at the part’s operating temperature before production.",
+      "Мы отдаём приоритет ламинированию, поскольку определили совместимую систему покрытия. До производства подтверждаем пригодность покрытия при рабочей температуре.",
     ],
   },
   surfaceIncompatible: {
@@ -207,9 +207,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Пригодность исходной поверхности для покрытия",
     ],
     detail: [
-      "Orijinal yüzeyin karbon kaplamaya uygun olmadığı doğrulandı. Kalıptan ayrı bir parça üretmek bu yüzeye tutunma ihtiyacını ortadan kaldırır. Yeni parçanın işlevini ve montajını ayrıca doğrula.",
-      "The original surface was found unsuitable for a carbon layer. A separate moulded part avoids relying on adhesion to that surface. Verify the replacement’s function and fit.",
-      "Подтверждено, что исходная поверхность не подходит для карбонового покрытия. Отдельная деталь из формы не зависит от сцепления с ней. Проверьте функцию и посадку замены.",
+      "Mevcut yüzeyin kaplamaya uygun olmadığını doğruladığımız için vakum infüzyonuyla bağımsız üretimi değerlendiriyoruz. Yeni parçayı gereken işlevlere ve montaj yapısına göre tasarlıyoruz.",
+      "Since the original surface has been verified as unsuitable for coating, we assess a separate infused part. We design it around the required functions and mounting geometry.",
+      "Поскольку исходная поверхность подтверждённо не подходит для покрытия, мы оцениваем отдельную деталь методом инфузии. Проектируем её под необходимые функции и крепления.",
     ],
   },
   flexAndImpact: {
@@ -219,9 +219,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Прогиб и повторяющиеся удары",
     ],
     detail: [
-      "Mevcut gövde esniyor ve tekrarlanan darbeler alıyor. Bu hareket, kaplamanın çatlamasına veya yüzeyden ayrılmasına yol açabilir. Ayrı bir kompozit parça bu kaplama riskini önler. İşlev için gerekli esneklik ve darbe dayanımı ayrıca doğrulanmalı.",
-      "The body flexes and takes repeated impacts. That movement could crack or lift a carbon skin. A separate composite part avoids that coating risk. Required flexibility and impact resistance still need checking.",
-      "Корпус прогибается и испытывает повторные удары. Движение может привести к растрескиванию или отслоению покрытия. Отдельная деталь исключает этот риск покрытия, но нужную гибкость и стойкость к ударам нужно проверить.",
+      "Gövde esnemesi ve tekrarlanan darbeleri birlikte ele alıyoruz. Ayrı parçayı vakum infüzyonuyla tasarlayarak gerekli esnekliği ve darbe dayanımını hedefliyor, bu özellikleri testle doğruluyoruz.",
+      "We consider body flex and recurring impacts together. With vacuum infusion we can design a separate part around the required flexibility and impact resistance, then verify both by testing.",
+      "Мы учитываем прогиб корпуса и повторные удары вместе. При инфузии проектируем отдельную деталь с нужной гибкостью и ударостойкостью и проверяем их испытаниями.",
     ],
   },
   flexAndVibration: {
@@ -231,9 +231,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Прогиб и постоянная вибрация",
     ],
     detail: [
-      "Esnemeye sürekli titreşim de eşlik ediyor. Hareket, karbon kaplamayı ve kenarlarını zorlayabilir. Esneklik zorunlu değilse ayrı parça ile bu kaplama riski önlenebilir. Yeni bağlantılar titreşim altında denenmeli.",
-      "Constant vibration accompanies flex. Repeated movement can stress the coating and its edges. A separate part avoids that coating risk if flexibility is not required. Test the new mounts under vibration.",
-      "Прогиб сопровождается постоянной вибрацией. Движение нагружает покрытие и его края. Если гибкость не нужна, отдельная деталь исключает этот риск. Новые крепления нужно испытать при вибрации.",
+      "Esneme ve sürekli titreşim için vakum infüzyonuyla bağımsız bir tasarımı öne alıyoruz. Gövdeyi ve bağlantıları bu hareketi dikkate alarak tasarlıyor, gerekli esnekliği doğruluyoruz.",
+      "We prioritise a standalone infused design for the combination of flex and constant vibration. We design the body and mounts for that movement and verify the required flexibility.",
+      "При одновременном прогибе и вибрации мы отдаём приоритет отдельной детали методом инфузии. Проектируем корпус и крепления под движение и проверяем требуемую гибкость.",
     ],
   },
   markedFlex: {
@@ -243,9 +243,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Прогиб исходного корпуса",
     ],
     detail: [
-      "Orijinal parça esnediğinde üzerindeki karbon katmanı aynı hareketi karşılayamayabilir. Bu durum kaplamayı çatlatabilir veya kaldırabilir. Bu kaplama riskini gidermek için bağımsız parça öncelikli. Yeni parçanın gereken esnekliği karşılaması ayrıca doğrulanmalı.",
-      "When the original flexes, a carbon layer may not move with it, which could crack or lift the layer. If flexibility is not required, producing a separate part avoids that coating risk.",
-      "При прогибе основы карбоновый слой может не повторять её движение и трескаться или отслаиваться. Если гибкость не нужна, отдельная деталь исключает этот риск покрытия.",
+      "Mevcut gövde kullanım sırasında esnediği için vakum infüzyonuyla ayrı bir yapı tasarlamayı öneriyoruz. Parçanın hangi ölçüde hareket etmesi gerektiğini belirleyip yeni tasarımda doğruluyoruz.",
+      "Because the body flexes in use, we recommend assessing a standalone infused design. We establish how much movement the part needs and verify that in the new design.",
+      "Поскольку корпус прогибается при работе, мы рекомендуем отдельную деталь методом инфузии. Определяем нужную степень подвижности и проверяем её в новой конструкции.",
     ],
   },
   lightLoad: {
@@ -255,9 +255,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Нагрузка на деталь",
     ],
     detail: [
-      "Parçanın taşıdığı yükü ve yükün bağlantılara nasıl aktarıldığını kontrol et. Yüzey kaplaması taşıma kapasitesini doğrulamaz. Kalıptan yeni bir parça için de yük altında kontrol gerekir.",
-      "Confirm the load and how it reaches the mounts. A carbon skin does not verify load capacity. A moulded replacement also needs testing under load.",
-      "Уточните нагрузку и её передачу на крепления. Карбоновое покрытие не подтверждает несущую способность. Новую деталь также нужно проверить под нагрузкой.",
+      "Parçanın taşıdığı yükü ve bunun bağlantılara nasıl aktarıldığını belirliyoruz. Üretim kapsamını bu bilgilerle netleştiriyoruz.",
+      "We establish the part’s load and how the forces pass through its mounts. We use that information to define the production scope.",
+      "Мы определяем нагрузку детали и её передачу на крепления. На этой основе уточняем объём производства.",
     ],
   },
   mountsOriginal: {
@@ -267,9 +267,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Геометрия задних креплений",
     ],
     detail: [
-      "KUZMIN laminasyonu yalnızca görünen dış yüzeye uygular. Arka ayaklar, klipsler ve vida yuvaları yerinde kalır. Vakum infüzyonuyla ayrı parça üretilirse bu bağlantıların konumu ve oturuşu yeniden oluşturulup kontrol edilmeli.",
-      "KUZMIN lamination covers the visible face only. Rear tabs, clips and screw holes remain in place. A separate infused part needs those positions and the fit to be reproduced and checked.",
-      "KUZMIN наносит карбон только на видимую поверхность. Задние выступы, клипсы и отверстия остаются на месте. Для отдельной детали положение и посадку креплений нужно воспроизвести и проверить.",
+      "Laminasyonda yalnızca görünen dış yüzeye karbon fiber uyguluyoruz. Böylece bağlantı ayaklarını, klipsleri ve vida yuvalarını olduğu gibi koruyoruz.",
+      "In lamination we apply carbon fibre to the visible face and keep the existing mounting tabs, clips and screw holes.",
+      "При ламинировании мы наносим карбон на видимую сторону и сохраняем исходные выступы, клипсы и отверстия.",
     ],
   },
   tightClearance: {
@@ -279,9 +279,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Посадка по краям покрытия",
     ],
     detail: [
-      "Görünen yüzeyin birleşimlerinde boşluk dar olabilir. Arka bağlantılar korunsa bile karbon ve reçine birkaç bölgede montajı etkileyebilir. Uygulamadan önce boşluğu ve kaplama sınırlarını ölçmek gerekir.",
-      "Gaps around the visible face may be tight. Carbon and resin could affect the fit even with the rear mounts unchanged. Measure edge clearance and define the coating limits first.",
-      "По краям видимой поверхности зазор может быть мал. Карбон и смола могут влиять на посадку даже при прежних креплениях. Сначала измерьте зазор и определите границы покрытия.",
+      "Görünen yüzeydeki boşluk bazı bölgelerde dar. Laminasyonu, eklenen karbon katmanı parçanın mevcut oturuşunu koruyabildiği sürece değerlendiriyoruz.",
+      "Clearance around the visible face is tight in places. We consider lamination where the extra layer can preserve the existing fit.",
+      "По краям видимой стороны местами мало места. Мы рассматриваем ламинирование при условии сохранения исходной посадки.",
     ],
   },
   coatingSelected: {
@@ -291,9 +291,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Обновление поверхности исходной детали",
     ],
     detail: [
-      "Mevcut parçada görmek istediğin değişiklik dış yüzeyde. Laminasyon karbonu doğrudan bu yüzeye uygular ve arka bağlantıları korur. Vakum infüzyonu seçilirse bu değişim ayrı bir parça üretilerek yapılır.",
-      "Lamination applies carbon to the face you want to change and keeps the existing rear mounts. Vacuum infusion achieves the change by making a separate part.",
-      "Ламинирование наносит карбон на нужную поверхность и сохраняет задние крепления. При инфузии для такого изменения создают отдельную деталь.",
+      "Mevcut gövdeyi kullanmak istediğin için yüzey dönüşümünü laminasyonla değerlendiriyoruz. Karbonu görünen yüzeye uyguluyor, arka bağlantı yapısını koruyoruz.",
+      "Because you want to keep using the existing body, we assess lamination for the surface finish. We apply carbon to the visible face and retain the rear mounts.",
+      "Поскольку вы хотите сохранить корпус в эксплуатации, мы рассматриваем ламинирование поверхности. Карбон наносим на видимую сторону, сохраняя задние крепления.",
     ],
   },
   visualGoal: {
@@ -303,9 +303,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Внешний вид в приоритете",
     ],
     detail: [
-      "Önceliğin görünüm. Orijinal yüzey kaplamaya uygunsa laminasyon, mevcut altyapıyı ve arka bağlantıları koruyarak karbon görünümünü sağlar. İnfüzyon da bu görünümü verebilir ve bunun için ayrı bir parça üretilir.",
-      "Your priority is appearance. If the original surface is suitable, lamination delivers the carbon finish while preserving the original base and rear mounts. Infusion can give the same look by making a separate part.",
-      "Ваш приоритет — внешний вид. Если исходная поверхность подходит, ламинирование даёт карбоновый вид с сохранением основы и задних креплений. При инфузии тот же вид получают на отдельной детали.",
+      "Görünüm hedefini mevcut gövde üzerinde laminasyonla karşılayabiliyoruz. Görünen yüzeye gerçek karbon fiber uyguluyor, parçanın arka bağlantılarını koruyoruz.",
+      "We can achieve your appearance goal with lamination on the existing body. We apply real carbon fibre to the visible face and retain the original rear mounts.",
+      "Мы можем получить нужный вид ламинированием исходного корпуса. Наносим настоящий карбон на видимую поверхность и сохраняем задние крепления.",
     ],
   },
   preserveFeatures: {
@@ -315,9 +315,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Сохранение свойств исходной детали",
     ],
     detail: [
-      "Laminasyon orijinal parçayı altyapı olarak bırakır ve arka montajı korur. Bağımsız üretimde bu özelliklerin gerektiği ölçüde yeniden sağlanması gerekir. Ön yüzdeki kalınlık ve ağırlık yine kontrol edilmeli.",
-      "Lamination retains the original as the base and keeps its rear mounts. A separate part would have to reproduce the features that matter. The visible thickness and weight still need checking.",
-      "Ламинирование сохраняет оригинальную основу и задние крепления. На отдельной детали нужные свойства придётся воспроизвести. Толщину поверхности и вес всё равно нужно проверить.",
+      "Laminasyonda mevcut parçayı altyapı olarak kullanıyor, arka montajı koruyoruz. Uygulamanın kapsamını görünür yüzey ve çevresindeki boşluğa göre belirliyoruz.",
+      "With lamination we use the original part as the base and retain its rear mounts. We set the scope from the visible face and surrounding clearance.",
+      "При ламинировании мы используем исходную деталь как основу и сохраняем задние крепления. Объём работ определяем по видимой поверхности и окружающим зазорам.",
     ],
   },
   performanceDesign: {
@@ -327,9 +327,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Механические характеристики",
     ],
     detail: [
-      "Yük taşıma, sertlik veya çalışma özelliklerinde beklediğin değişikliği ölçülebilir şekilde tanımla. Sonra yöntemin bu hedefi karşılayıp karşılayamayacağını tasarım, hesap ve testle doğrula.",
-      "Define a measurable load, stiffness or working-performance target, then verify it by engineering and testing.",
-      "Сформулируйте измеримую цель по нагрузке, жёсткости или работе и подтвердите её расчётами и испытаниями.",
+      "Geliştirmek istediğin yük taşıma, sertlik veya çalışma özelliği için ölçülebilir bir hedef belirliyoruz. Tasarımı ve üretim yöntemini bu hedefe göre değerlendirip gerekli testlerle doğruluyoruz.",
+      "We define a measurable target for the load capacity, stiffness or function you want to improve. We assess the design and method against that target and verify it by testing.",
+      "Мы задаём измеримую цель по нагрузке, жёсткости или работе детали. Оцениваем конструкцию и метод по этой цели и подтверждаем результат испытаниями.",
     ],
   },
   knownSurface: {
@@ -339,9 +339,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Жёсткая, стабильная основа",
     ],
     detail: [
-      "Sert ve sabit bir parçada kaplama için mevcut altyapı kullanılabilir. Yüzey uygun hazırlanırsa laminasyonla orijinal arka bağlantılar kalır. Yeni parça üretiminin sağladığı bağımsız yapıya sırf görünüm için ihtiyaç olmayabilir.",
-      "A rigid, stable part can provide a base for a coating. With suitable surface preparation, lamination retains its rear mounts. Appearance alone may not call for an independent replacement.",
-      "Жёсткая стабильная деталь может служить основой для покрытия. При подходящей подготовке ламинирование сохраняет задние крепления. Для одного лишь внешнего вида отдельная деталь может не понадобиться.",
+      "Gövden kullanımda şeklini koruduğu için karbon fiber görünümünü mevcut parça üzerinde elde etmeyi öneriyoruz.",
+      "Because the body keeps its shape in use, we recommend achieving the carbon fibre finish on the existing part.",
+      "Поскольку корпус сохраняет форму при работе, мы рекомендуем получить карбоновый вид на исходной детали.",
     ],
   },
   budget: {
@@ -351,9 +351,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Сложность изготовления и бюджет",
     ],
     detail: [
-      "Laminasyon, uyumlu bir parçada yeni kalıp ve arka bağlantıları yeniden üretme ihtiyacını azaltabilir. Bu da işçiliği etkileyebilir. İki yöntemin bedeli, parça ve mevcut kalıp durumu görülünce netleşir.",
-      "On a suitable part, lamination can avoid making a new mould and reproducing rear mounts. That may reduce labour. The cost depends on the part and whether a mould exists.",
-      "Для подходящей детали ламинирование позволяет избежать новой формы и изготовления задних креплений. Это может уменьшить трудоёмкость. Стоимость зависит от детали и наличия формы.",
+      "İhtiyacını karşılayan bir üretim kapsamı belirliyoruz. Görünüm hedefin için mevcut gövdeyi kullanabildiğimizde laminasyonla yalnızca ihtiyaç duyduğun dönüşüme odaklanıyoruz.",
+      "We define a scope that meets your needs. When the existing body suits the visual goal, lamination lets us focus on the change you need.",
+      "Мы определяем объём работ по задаче. Если исходный корпус подходит для визуального обновления, фокусируемся на нужных изменениях.",
     ],
   },
   heatCheck: {
@@ -363,17 +363,17 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Фактическая рабочая температура",
     ],
     detail: [
-      "Çalışma sıcaklığı kaplamanın veya yeni parçanın reçinesini ve bağlantılarını etkileyebilir. Karbon kullanılması tek başına ısı dayanımı sağlamaz. Yöntemi uygulamadan önce sıcaklığı ölç ve tüm malzemelerin bu koşula uyduğunu kontrol et.",
-      "Operating temperature can affect the resin and attachments of a coating or a replacement. Carbon fibre alone does not establish heat suitability. Measure the temperature and check all materials against it.",
-      "Рабочая температура влияет на смолу и крепления покрытия или новой детали. Карбон сам по себе не гарантирует термостойкость. Измерьте температуру и проверьте все материалы.",
+      "Üretime geçmeden önce yöntemin parçanın gerçek çalışma sıcaklığına uygunluğunu doğruluyoruz.",
+      "Before production we verify that the method suits the part’s actual operating temperature.",
+      "До производства подтверждаем пригодность выбранного метода при фактической рабочей температуре.",
     ],
   },
   mildHeat: {
     title: ["Hafif sıcaklık etkisi", "Mild heat", "Небольшой нагрев"],
     detail: [
-      "Güneş veya hafif motor sıcaklığı iki yöntem için de reçine seçimini etkileyebilir. Kullanım sıcaklığına uygun bir malzeme sistemi kullanılmalı.",
-      "Sun or mild engine heat can affect resin selection in either process. Use a material system suited to the operating temperature.",
-      "Солнце или небольшой нагрев двигателя влияют на выбор смолы при обоих методах. Выберите материалы для рабочей температуры.",
+      "Güneş veya motordan gelen hafif ısıyı malzeme seçiminde dikkate alıyoruz.",
+      "We account for mild sunlight or engine heat when selecting materials.",
+      "При выборе материалов мы учитываем небольшой нагрев от солнца или двигателя.",
     ],
   },
   flexCheck: {
@@ -383,25 +383,25 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Совместимость покрытия с прогибом",
     ],
     detail: [
-      "Hafif veya henüz ölçülmemiş bir esneme kaplama ihtimalini açık bırakır. Hareket azsa mevcut parçayı korumak mümkün olabilir. Kaplama ve orijinal yüzeyin birlikte nasıl davrandığını önce kontrol et.",
-      "Slight or unmeasured flex can still allow coating. Keeping the original may work if movement is limited. First check how the coating and original surface move together.",
-      "Небольшой или неизмеренный прогиб не исключает покрытия. При ограниченном движении можно сохранить оригинал. Сначала проверьте совместное поведение покрытия и основы.",
+      "Gövdenin kullanımda esneyip esnemediğini parça üzerinde kontrol ediyoruz. Kaplama ve bağımsız üretim seçeneklerini gözlemlediğimiz harekete göre değerlendiriyoruz.",
+      "We inspect whether the body flexes in normal use. We assess coating and standalone production based on the movement we observe.",
+      "Мы проверяем прогиб корпуса в обычных условиях. Покрытие и отдельное изготовление оцениваем по наблюдаемому движению.",
     ],
   },
   impactCheck: {
     title: ["Darbe koşulları", "Impact conditions", "Условия ударной нагрузки"],
     detail: [
-      "Darbelerin şiddeti ve sıklığı yüzey hasarını ve parçanın hareketini etkiler. Sert bir altyapıda kaplama değerlendirilebilir. Ayrı parçanın darbeye uygunluğu da kullanılan malzeme ve tasarımla doğrulanmalı.",
-      "Impact force and frequency affect surface damage and movement. Coating can be considered on a rigid base. A replacement’s impact suitability must also be verified for its materials and design.",
-      "Сила и частота ударов влияют на повреждения поверхности и движение детали. Для жёсткой основы можно оценить покрытие. Стойкость новой детали также проверяют с учётом её конструкции и материалов.",
+      "Belirttiğin darbeler parçanın dayanımını etkileyebileceği için önerdiğimiz yöntemin bu kullanıma uygunluğunu doğruluyoruz.",
+      "Since the impacts you described can affect strength, we verify that the recommended method suits this use.",
+      "Поскольку указанные удары могут влиять на прочность, мы проверяем пригодность рекомендуемого метода.",
     ],
   },
   vibrationCheck: {
     title: ["Sürekli titreşim", "Constant vibration", "Постоянная вибрация"],
     detail: [
-      "Titreşim kaplama kenarlarını veya montaj noktalarını zamanla zorlayabilir. Öneriyi uygulamadan önce parçanın ne kadar hareket ettiğini ve bağlantıların titreşim sırasında nasıl çalıştığını kontrol et.",
-      "Vibration can stress coating edges or mounts over time. Check movement and how the attachments behave under vibration before using the recommendation.",
-      "Вибрация со временем может нагружать края покрытия или крепления. Перед применением рекомендации проверьте движение детали и работу креплений при вибрации.",
+      "Sürekli titreşimin gövdeye ve montaja nasıl aktarıldığını değerlendiriyoruz. Uygulamanın kapsamını bunu dikkate alarak belirliyoruz.",
+      "We assess how constant vibration is transmitted to the body and mounts. We use that information to define the work.",
+      "Мы оцениваем передачу постоянной вибрации на корпус и крепления и учитываем её в работах.",
     ],
   },
   chemicalCheck: {
@@ -411,9 +411,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Контакт с топливом, маслом или химикатами",
     ],
     detail: [
-      "Temas eden maddeler reçineyi ve yüzey korumasını etkileyebilir. İki yöntemde de temasın türüne ve süresine uygun bir sistem seçilmeli.",
-      "Exposure can affect resin and the surface finish. Both methods need a system suited to the substance and duration of contact.",
-      "Такие вещества могут повлиять на смолу и покрытие. При обоих методах нужны материалы, подходящие для вещества и длительности контакта.",
+      "Yüzeyle temas eden maddeyi ve temas süresini belirliyoruz. Reçine ve yüzey korumasını bu koşullara uygun seçiyoruz.",
+      "We establish which substances contact the surface and for how long. We select the resin and finish for that exposure.",
+      "Мы определяем вещества и продолжительность контакта. Смолу и покрытие подбираем под эти условия.",
     ],
   },
   surfaceCheck: {
@@ -423,9 +423,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Материал поверхности оригинала",
     ],
     detail: [
-      "Malzeme belirsizse veya esnek plastikse tutunma ile esneme ayrı ayrı kontrol edilmeli. Güvenilir tutunma sağlanırsa kaplama değerlendirilebilir. Ayrı parça tasarlanacaksa mevcut malzemenin karşıladığı işlevler belirlenmeli.",
-      "If the material is uncertain or a flexible plastic, check adhesion and flex separately. Coating is an option if it bonds reliably. For a separate part, first establish what the existing material is doing.",
-      "Если материал неизвестен или это гибкий пластик, отдельно проверьте сцепление и прогиб. При надёжном сцеплении можно оценить покрытие. Для отдельной детали сначала определите функции исходного материала.",
+      "Önerdiğimiz yöntemin mevcut malzemeyle ve parçanın göreviyle uyumunu üretim öncesinde değerlendiriyoruz.",
+      "Before production we assess how the recommended approach fits the material and the part’s function.",
+      "До производства оцениваем соответствие рекомендованного подхода материалу и функции детали.",
     ],
   },
   metalCheck: {
@@ -435,9 +435,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Совместное применение металла и карбона",
     ],
     detail: [
-      "Karbon ile bazı metallerin doğrudan teması nemli ortamda metalin zarar görme riskini artırabilir. Kaplama yüzeyinde veya yeni parçanın metal bağlantılarında gereken ayırıcı malzemeyi ve yüzey korumasını kontrol et.",
-      "Direct contact between carbon and some metals can increase corrosion risk in moisture. Check the isolation and surface protection needed on a coating or at a replacement part’s metal mounts.",
-      "Прямой контакт карбона с некоторыми металлами во влажной среде повышает риск коррозии. Проверьте нужную изоляцию и защиту на поверхности и в металлических креплениях.",
+      "Metal ile karbonun temas edeceği bölgeleri belirliyoruz. Kullanım koşullarına göre gereken ayırıcı malzemeyi ve yüzey korumasını seçiyoruz.",
+      "We identify where metal and carbon would meet and select isolation and surface protection for the intended conditions.",
+      "Мы определяем места контакта металла с карбоном и подбираем изоляцию и защиту с учётом эксплуатации.",
     ],
   },
   unknownMounts: {
@@ -447,9 +447,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Крепления пока неизвестны",
     ],
     detail: [
-      "Arka ayakların ve klipslerin biçimi bilinmeden yeni bir parçanın montajı kesinleştirilemez. Mevcut bağlantıları incele ve dış yüzey boşluğunu ayrı olarak kontrol et.",
-      "Confirm the shape of the rear tabs and clips before relying on a replacement’s fit. Inspect the original mounts and check visible surface clearance separately.",
-      "Без формы задних выступов и клипс посадку новой детали подтвердить нельзя. Осмотрите крепления и отдельно проверьте зазоры видимой поверхности.",
+      "Montaj yapısı henüz bilinmediği için önce parçanın arka yüzünü inceliyoruz. Bağlantıları ve görünen yüzeyin çevresindeki boşluğu ayrı ayrı ölçüyoruz.",
+      "Since the rear geometry is unknown, we inspect the back of the part first. We measure the mounts and visible clearances separately.",
+      "Поскольку геометрия креплений ещё неизвестна, мы сначала осматриваем обратную сторону. Крепления и видимые зазоры измеряем отдельно.",
     ],
   },
   limitedGain: {
@@ -459,9 +459,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Ограничение прибавки веса",
     ],
     detail: [
-      "Mevcut parça üzerine kaplama uygulanırsa ağırlık bir miktar artar. Bu artışı ölçerek hedefinle karşılaştır. Kalıptan üretimde de nihai parçanın ağırlığı ölçülmeli.",
-      "A coating adds some weight to the existing part. Measure that change against your target. Check the finished weight of a moulded part as well.",
-      "Покрытие немного увеличивает вес исходной детали. Измерьте прибавку и сравните с целью. Вес детали из формы также нужно измерить.",
+      "Belirttiğin ağırlık hassasiyetini tasarım ve malzeme seçiminde dikkate alıyoruz. Ağırlık değişimini ölçerek değerlendiriyoruz.",
+      "We account for your weight preference in design and material selection, then measure the resulting change.",
+      "Мы учитываем пожелание по весу при выборе материалов и конструкции и измеряем его изменение.",
     ],
   },
   serviceLife: {
@@ -471,25 +471,25 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Длительная эксплуатация",
     ],
     detail: [
-      "Hangi yöntemin daha uzun ömürlü olacağı ısıya, darbelere, yüke ve yüzey korumasına bağlı. Önce parçanın hangi koşulda yıprandığını belirle. Böylece malzeme ve tasarım o koşula göre değerlendirilebilir.",
-      "Service life depends on heat, impacts, load and surface protection. Identify what wears the part down before choosing materials and design around that condition.",
-      "Срок службы зависит от тепла, ударов, нагрузки и защиты поверхности. Определите причину износа, чтобы выбрать материалы и конструкцию под эти условия.",
+      "Uzun ömür hedefin için parçanın günlük kullanım koşullarını ve yıpranma biçimini değerlendiriyoruz. Malzeme ve yüzey korumasını bu koşullara göre seçiyoruz.",
+      "For long service life we assess how the part is used and what wears it down. We select materials and surface protection for those conditions.",
+      "Для длительной эксплуатации мы оцениваем условия работы и причины износа. Материалы и защиту выбираем под эти условия.",
     ],
   },
   uvCheck: {
     title: ["Güneş ışığı", "Sunlight", "Солнечный свет"],
     detail: [
-      "Doğrudan güneş ışığı iki yöntemde de yüzeyin görünümünü zamanla etkileyebilir. UV ışınlarına karşı uygun yüzey koruması seçilmeli.",
-      "Direct sunlight can affect the finish over time with either method. Choose surface protection suitable for UV exposure.",
-      "Прямой солнечный свет со временем влияет на поверхность при обоих методах. Выберите защиту от ультрафиолета.",
+      "Güneş gören yüzeyler için UV’ye uygun yüzey koruması seçiyoruz.",
+      "We select UV-suitable surface protection for areas exposed to sunlight.",
+      "Для поверхностей на солнце мы подбираем защиту от ультрафиолета.",
     ],
   },
   moistureCheck: {
     title: ["Su ve nem", "Water and moisture", "Вода и влага"],
     detail: [
-      "Su ve nem, karbon yüzeyi ve kesilmiş kenarlar için koruma gerektirebilir. Kenarların ve bağlantı çevresinin kapatılması iki yöntemde de ele alınmalı.",
-      "Water and moisture can call for protection at the surface and cut edges. Consider sealing edges and mounting areas with either method.",
-      "Вода и влага могут требовать защиты поверхности и обрезанных кромок. При обоих методах предусмотрите герметизацию кромок и креплений.",
+      "Su ve neme maruz kalan yüzeyleri, kenarları ve bağlantı çevresini kullanım koşullarına uygun şekilde koruyoruz.",
+      "We protect surfaces, edges and areas around mounts for the stated water and moisture exposure.",
+      "Мы защищаем поверхности, кромки и зоны креплений с учётом воды и влаги.",
     ],
   },
   environmentCheck: {
@@ -499,9 +499,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Условия внешней среды",
     ],
     detail: [
-      "Titreşim, güneş, nem veya kimyasal temas henüz net değil. Parçanın nerede ve neyle temas ederek çalıştığını kontrol et.",
-      "Vibration, sunlight, moisture or chemical exposure are not yet clear. Check where the part is used and what it comes into contact with.",
-      "Вибрация, солнце, влажность и химическое воздействие пока неясны. Уточните, где работает деталь и с чем она контактирует.",
+      "Parçanın nerede kullanıldığını ve hangi dış etkenlerle karşılaştığını netleştiriyoruz. Malzeme seçiminde bu bilgileri kullanıyoruz.",
+      "We establish where the part is used and what it encounters, then use that information to select the materials.",
+      "Мы уточняем, где используется деталь и каким воздействиям подвергается, чтобы подобрать материалы.",
     ],
   },
   minimalIntervention: {
@@ -511,9 +511,9 @@ export const reasonCopy: Record<RuleId, ReasonCopy> = {
       "Начало с меньшим вмешательством",
     ],
     detail: [
-      "Bağımsız bir parça gerektiren belirleyici bir hedef görünmüyorsa laminasyon, mevcut altyapıyı ve arka bağlantıları koruyan daha sade bir başlangıçtır. Kalıptan yeni bir parça, farklı bir işlev veya ölçü gerektiğinde ek değer sağlayabilir.",
-      "Without a deciding reason for a separate part, lamination is a simpler starting point that keeps the base and rear mounts. A moulded part can add value if a different function or fit is needed.",
-      "Если отдельная деталь не нужна для конкретной цели, ламинирование — более простой вариант с сохранением основы и креплений. Новая деталь полезна, когда нужны другие размеры или функции.",
+      "Mevcut gövdeyi ve arka bağlantıları koruyarak ilerleyebilmek için laminasyonu öne alıyoruz. Üretim kapsamını parçanın ihtiyacına göre belirliyoruz.",
+      "We prioritise lamination so we can retain the body and rear mounts. We define the scope around what the part needs.",
+      "Мы отдаём приоритет ламинированию, чтобы сохранить корпус и задние крепления. Объём работ определяем по задаче детали.",
     ],
   },
 };
@@ -663,27 +663,27 @@ export type ChangeId = keyof typeof changeCopy;
 
 export const introductoryCopy: Record<Method, QuizCopy> = {
   lamination: [
-    "Verdiğin cevaplar, mevcut parçanın görünen yüzeyine karbon fiber uygulamayı destekliyor. Böylece arka bağlantılar ve orijinal altyapı yerinde kalır.",
-    "Your answers point to applying carbon fibre to the visible face of the existing part. The original base and rear mounts stay in place.",
-    "Ваши ответы указывают на нанесение карбона на видимую поверхность. Исходная основа и задние крепления сохраняются.",
+    "Yanıtlarına göre karbon fiber görünümünü mevcut gövde ve bağlantılar üzerinde elde edebildiğimiz için laminasyonu öneriyoruz.",
+    "We recommend lamination because it gives you the carbon fibre finish on the body and mounts you already have.",
+    "Мы рекомендуем ламинирование: оно даёт карбоновый внешний вид с сохранением корпуса и креплений.",
   ],
   vacuum_infusion: [
-    "Verdiğin cevaplar, kalıpta bağımsız bir karbon fiber parça üretmeyi destekliyor. Yeni parçanın ölçüsü, yapısı ve montajı kullanım koşullarına göre değerlendirilebilir.",
-    "Your answers point to making a separate carbon fibre part in a mould. Its size, structure and fit can be assessed for your conditions.",
-    "Ваши ответы указывают на изготовление отдельной карбоновой детали в форме. Размеры, структуру и посадку можно оценить под условия эксплуатации.",
+    "Yanıtların bağımsız bir karbon fiber parçaya işaret ediyor. Vakum infüzyonuyla mevcut parçadan ayrı bir gövde üretebiliyoruz.",
+    "Your answers point to a standalone carbon fibre part. We can make a separate body using vacuum infusion.",
+    "Ваши ответы указывают на отдельную карбоновую деталь. Мы можем изготовить её методом вакуумной инфузии.",
   ],
 };
 
 export const alternativeCopy = {
   lamination: [
-    "Laminasyon, orijinal parçanın arka bağlantılarını ve altyapısını korur. Görünen yüzeye karbon ve reçine ekleyerek çalışır.",
-    "Lamination keeps the existing base and rear mounts by adding carbon and resin to the visible surface.",
-    "Ламинирование сохраняет основу и задние крепления, добавляя карбон и смолу на видимую поверхность.",
+    "Laminasyonla mevcut parçaya karbon fiber görünümü kazandırıyor ve arka bağlantılarını koruyoruz.",
+    "With lamination we give the existing part a carbon fibre finish while retaining its rear mounts.",
+    "При ламинировании мы придаём исходной детали карбоновый вид и сохраняем задние крепления.",
   ],
   vacuum_infusion: [
-    "Vakum infüzyonu, ayrı bir parçanın kalınlığını ve yapısını tasarlamaya olanak verir. Yeni parça için kalıp ve montaj noktalarının planlanması gerekir.",
-    "Vacuum infusion lets you design the thickness and structure of a separate part. It calls for a mould and a plan for the new mounts.",
-    "Вакуумная инфузия позволяет спроектировать толщину и структуру отдельной детали. Для неё нужны форма и план креплений.",
+    "Vakum infüzyonuyla bağımsız bir karbon fiber parça üretiyoruz.",
+    "With vacuum infusion we make a standalone carbon fibre part.",
+    "Методом вакуумной инфузии мы изготавливаем отдельную карбоновую деталь.",
   ],
   both: [
     "Laminasyon mevcut yüzeyi değiştirirken vakum infüzyonu ayrı bir parça üretir. Mevcut koşullarda orijinali kullanmak ilgili işlevleri koruyan ilk adımdır.",
@@ -691,14 +691,14 @@ export const alternativeCopy = {
     "Ламинирование меняет имеющуюся поверхность, а инфузия создаёт отдельную деталь. Использование оригинала пока сохраняет нужные функции.",
   ],
   laminationTradeoff: [
-    "Bu parçada laminasyon, belirleyici gereksinimi karşılamıyor veya önce çözülmesi gereken bir uyum riski oluşturuyor.",
-    "For this part, lamination misses the deciding requirement or introduces a fit or material risk to resolve first.",
-    "В этом случае ламинирование не отвечает решающему требованию или создаёт риск несовместимости, который нужно устранить.",
+    "Senin beklentin için gövdeden bağımsız bir çözümü önceliklendiriyoruz.",
+    "For your needs we give priority to a solution separate from the original body.",
+    "Для вашей задачи мы отдаём приоритет решению, независимому от исходного корпуса.",
   ],
   infusionTradeoff: [
-    "Bu parçada yeni bir gövde üretmenin ek adımları, önceliğin açısından belirleyici bir avantaj getirmiyor.",
-    "For this part, the extra steps of making a replacement offer no decisive advantage for your priority.",
-    "Для этой детали дополнительные этапы изготовления замены не дают решающего преимущества для вашей цели.",
+    "Mevcut gövdeyle hedefini karşılayabildiğimiz için ayrı bir parça üretmeyi önceliklendirmiyoruz.",
+    "Because we can meet your goal with the existing body, we give priority to keeping it in use.",
+    "Поскольку цель достижима на исходном корпусе, мы отдаём приоритет его сохранению.",
   ],
 } satisfies Record<string, QuizCopy>;
 
@@ -728,74 +728,74 @@ export const conclusionCopy = {
 /** The opening assessment names the factor that actually decided the method. */
 export const assessmentCopy: Partial<Record<RuleId, QuizCopy>> = {
   functionalFlex: [
-    "Parçanın çalışabilmesi için gereken esnekliği korumak önemli. Karbon kaplama bu hareketi kısıtlayabilir. Vakum infüzyonuyla ayrı bir parça tasarlamayı önce değerlendir ve gereken esnekliği testlerle doğrula.",
-    "The part needs to retain its flexibility to work. A carbon skin could restrict its movement. Assess a separate infused design first and test the required flexibility.",
-    "Для работы детали нужна гибкость. Покрытие может ограничить её подвижность. Сначала оцените отдельную деталь методом инфузии и подтвердите нужную гибкость испытаниями.",
+    "Parçanın çalışması için gereken esnekliği korumayı hedefliyoruz. Vakum infüzyonuyla bağımsız bir parça tasarlamayı öneriyoruz.",
+    "We aim to retain the flexibility the part needs to work. We recommend assessing a standalone infused design.",
+    "Мы стремимся сохранить нужную для работы гибкость. Рекомендуем оценить отдельную деталь методом инфузии.",
   ],
   retainOriginal: [
-    "Orijinal parçanı değiştirmeden saklama isteğin, ayrı bir gövde üretmeyi öne çıkarıyor. Vakum infüzyonu bu dönüşümü kalıpta yapmamızı sağlar.",
-    "Keeping the original untouched points to a separate carbon part. Vacuum infusion makes that part in a mould.",
-    "Чтобы сохранить оригинал без изменений, подходит отдельная карбоновая деталь. Вакуумная инфузия позволяет изготовить её в форме.",
+    "Orijinalini değiştirmeden saklayabilmen için vakum infüzyonuyla ayrı bir karbon fiber parça üretmeyi öneriyoruz.",
+    "We recommend a separate infused carbon fibre part so you can keep the original untouched.",
+    "Мы рекомендуем отдельную карбоновую деталь методом инфузии, чтобы сохранить оригинал без изменений.",
   ],
   lessWeight: [
-    "Ağırlık hedefin için yeni bir parçanın yapısını ve kalınlığını tasarlamak daha uygun. Vakum infüzyonunu bu nedenle öneriyoruz.",
-    "Your weight goal is better served by designing the structure and thickness of a separate part. That points to vacuum infusion.",
-    "Для снижения веса лучше спроектировать структуру и толщину отдельной детали. Поэтому рекомендуем вакуумную инфузию.",
+    "Daha hafif bir parça hedeflediğin için ağırlığını bağımsız olarak tasarlayabildiğimiz vakum infüzyonunu öneriyoruz.",
+    "For your lower-weight goal, we recommend vacuum infusion so we can design the new part’s weight independently.",
+    "Для снижения веса мы рекомендуем вакуумную инфузию, чтобы задать вес новой детали отдельно от оригинала.",
   ],
   newPart: [
-    "Mevcut parçanın yerine bağımsız bir karbon fiber parça istiyorsun. Vakum infüzyonuyla kalıptan ayrı bir gövde üretilebilir.",
-    "You want a separate carbon part to replace the existing one. Vacuum infusion can produce that independent part in a mould.",
-    "Вам нужна отдельная карбоновая деталь взамен исходной. При вакуумной инфузии её можно изготовить в форме.",
+    "Mevcut parçanın yerine bağımsız bir karbon fiber gövde istediğin için vakum infüzyonunu öneriyoruz.",
+    "We recommend vacuum infusion because you want a standalone carbon fibre body to replace the original.",
+    "Мы рекомендуем вакуумную инфузию, поскольку вам нужна отдельная карбоновая деталь взамен оригинала.",
   ],
   noClearance: [
-    "Görünen yüzeyde ek kalınlık montajı engelleyebileceği için vakum infüzyonunu önce değerlendir. Yeni parçanın dış ölçülerini ve oturuşunu kontrol etmek gerekir.",
-    "Extra thickness on the visible face could affect the fit, so assess vacuum infusion first. A replacement's dimensions and fit need to be checked.",
-    "Дополнительная толщина видимой поверхности может помешать монтажу. Сначала оцените инфузию, проверив размеры и посадку новой детали.",
+    "Görünen yüzeyde ek kalınlığa yer olmadığı için mevcut gövdeye katman eklemeden ayrı bir parça üretmeyi öneriyoruz.",
+    "Because there is no room for more thickness on the visible face, we recommend making a standalone part.",
+    "Поскольку на видимой стороне нет места для дополнительной толщины, мы рекомендуем отдельную деталь.",
   ],
   thermalInfusion: [
-    "Isı koşulları mevcut altyapının kaplanmasını sınırlıyor. Sıcaklığa uygun bir kompozit sistem doğrulanabiliyorsa önce vakum infüzyonunu değerlendir.",
-    "Heat limits coating the original base. Assess vacuum infusion first if a suitable composite system can be verified for the temperature.",
-    "Температура ограничивает нанесение покрытия на исходную основу. Если подходящий композит подтверждён, сначала оцените вакуумную инфузию.",
+    "Çalışma sıcaklığı mevcut yüzeye kaplama uygulanmasını sınırladığı için vakum infüzyonunu önceliklendiriyoruz.",
+    "We prioritise vacuum infusion because the operating temperature limits coating on the existing body.",
+    "Мы отдаём приоритет инфузии, поскольку рабочая температура ограничивает покрытие исходного корпуса.",
   ],
   thermalLamination: [
-    "Mevcut altyapı sıcaklığa uygun bir kaplama seçeneği sunuyor. Çalışma sıcaklığı ve reçine uyumu kontrol edilerek laminasyon değerlendirilebilir.",
-    "The original base allows a coating option for the operating temperature. Assess lamination by checking the actual temperature against the resin system.",
-    "Исходная основа позволяет рассмотреть покрытие для рабочей температуры. Оцените ламинирование после проверки температуры и смолы.",
+    "Mevcut gövde için sıcaklığa uygun bir kaplama yaklaşımı belirlediğimizden laminasyonu önceliklendiriyoruz.",
+    "We prioritise lamination because we identified a coating approach suited to the existing body and its operating temperature.",
+    "Мы отдаём приоритет ламинированию, поскольку определили подходящее покрытие для корпуса и его рабочей температуры.",
   ],
   surfaceIncompatible: [
-    "Mevcut yüzey karbon kaplamaya uygun bulunmadığı için ayrı bir parça öncelikli inceleme yolu. Yeni parçanın işlevi ve montajı ayrıca doğrulanmalı.",
-    "A separate part is the first path to assess because the current surface cannot take a carbon coating. Its function and fit still need checking.",
-    "Поскольку исходная поверхность не подходит для покрытия, сначала рассмотрите отдельную деталь. Её функцию и посадку нужно проверить.",
+    "Mevcut yüzeyin kaplamaya uygun olmadığını doğruladığımız için vakum infüzyonuyla ayrı bir parça üretmeyi değerlendiriyoruz.",
+    "Since the existing surface was verified as unsuitable for coating, we assess manufacturing a separate infused part.",
+    "Поскольку исходная поверхность подтверждённо не подходит для покрытия, мы оцениваем изготовление отдельной детали методом инфузии.",
   ],
   flexAndImpact: [
-    "Esneme ve tekrarlanan darbeler yüzey kaplamasına zarar verebilir. Gerekli esneklik ve darbe koşulları doğrulanırsa vakum infüzyonu daha uygun bir başlangıç.",
-    "Flex and recurring impacts could damage a surface layer. Vacuum infusion is the better starting point if flexibility and impact needs can be verified.",
-    "Прогиб и повторные удары могут повредить покрытие. Если требуемая гибкость и стойкость к ударам подтверждены, начните с оценки инфузии.",
+    "Gövde hem esnediği hem de tekrarlanan darbeler aldığı için ayrı bir karbon fiber gövdeyi önceliklendiriyoruz.",
+    "We prioritise a standalone carbon fibre body because the current one flexes and is exposed to recurring impacts.",
+    "Мы отдаём приоритет отдельному карбоновому корпусу, поскольку исходный прогибается и испытывает повторные удары.",
   ],
   flexAndVibration: [
-    "Esneme ve titreşim birlikte kaplama için bir uyum riski oluşturuyor. Parçanın esnek kalması gerekmiyorsa vakum infüzyonuna öncelik ver.",
-    "Flex and vibration together increase the risk to a coating. Assess vacuum infusion first if the part does not need to remain flexible.",
-    "Прогиб вместе с вибрацией повышает риск повреждения покрытия. Если гибкость не обязательна, сначала рассмотрите вакуумную инфузию.",
+    "Gövde kullanım sırasında esnediği ve sürekli titreşime maruz kaldığı için vakum infüzyonuyla bağımsız üretimi öneriyoruz.",
+    "We recommend assessing a standalone infusion design because the body flexes in normal use and is constantly exposed to vibration.",
+    "Мы рекомендуем отдельную деталь методом инфузии из-за прогиба корпуса при работе и постоянной вибрации.",
   ],
   markedFlex: [
-    "Mevcut gövdenin hareketi karbon kaplamayı zorlayabilir. Esneklik işlev için gerekli değilse vakum infüzyonunu önce değerlendir.",
-    "Movement can put strain on a carbon skin. Assess vacuum infusion first if flexibility is not needed for the part to work.",
-    "Движение нагружает карбоновое покрытие. Если для работы детали гибкость не обязательна, сначала оцените инфузию.",
+    "Mevcut gövde kullanımda esnediği için vakum infüzyonuyla ona uygun bağımsız bir tasarımı değerlendiriyoruz.",
+    "Because the existing body flexes in use, we assess a standalone infusion design suited to that movement.",
+    "Поскольку исходный корпус прогибается при использовании, мы рассматриваем отдельную конструкцию методом инфузии.",
   ],
   mountsOriginal: [
-    "Parçandaki arka bağlantıları yerinde tutmak önemli. Laminasyon, karbonu görünen dış yüzeye uygulayarak bu montajı korur.",
-    "Keeping your rear mounts in place matters. Lamination retains them by applying carbon only to the visible face.",
-    "Важно сохранить задние крепления. Ламинирование оставляет их на месте, покрывая только видимую поверхность.",
+    "Orijinal montaj yapısını yerinde tutarak karbon fiber görünümü elde etmek için laminasyonu öneriyoruz.",
+    "We recommend lamination for a carbon fibre finish that retains the original mounting geometry.",
+    "Мы рекомендуем ламинирование для карбонового вида с сохранением исходных креплений.",
   ],
   coatingSelected: [
-    "İstediğin uygulama mevcut parçanın görünen yüzeyinde. Bu yüzeyin uygunluğu kontrol edilerek arka bağlantılara dokunmadan laminasyon değerlendirilebilir.",
-    "You want to change the existing visible face. Lamination can do that while leaving the rear mounts in place, subject to a surface check.",
-    "Вы хотите изменить видимую поверхность имеющейся детали. Ламинирование позволяет сохранить задние крепления после проверки поверхности.",
+    "Mevcut parçanın dış yüzeyini dönüştürmek istediğin için laminasyonla ilerlemeyi öneriyoruz.",
+    "We recommend lamination because you want to transform the visible face of the existing part.",
+    "Мы рекомендуем ламинирование, поскольку вы хотите изменить видимую сторону исходной детали.",
   ],
   visualGoal: [
-    "Görünüm hedefin için mevcut parçayı kullanmak daha az müdahale gerektiriyor. Laminasyonla görünen yüzeye karbon fiber uygulanabilir ve orijinal arka bağlantılar yerinde kalır.",
-    "Using the existing part is the simpler way to achieve the look you want. Lamination puts carbon on the visible surface and keeps the original rear mounts.",
-    "Сохранение исходной детали требует меньше изменений для нужного внешнего вида. Ламинирование наносит карбон на видимую поверхность и сохраняет задние крепления.",
+    "Hedeflediğin karbon fiber görünümü mevcut gövdenin üzerinde elde edebildiğimiz için laminasyonu öneriyoruz.",
+    "We recommend lamination because we can give the existing body the carbon fibre look you want.",
+    "Мы рекомендуем ламинирование, поскольку нужный карбоновый вид можно получить на исходном корпусе.",
   ],
 };
 

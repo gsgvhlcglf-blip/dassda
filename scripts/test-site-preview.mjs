@@ -217,9 +217,16 @@ try {
   assert.ok(
     await result.locator('ol [data-reason="mountsOriginal"]').isVisible(),
   );
-  assert.ok(await result.getByText(/Görünen yüzeyde ek kalınlığa/).isVisible());
   assert.ok(
-    await result.getByText(/Güneş gören yüzeylerde UV koruması/).isVisible(),
+    await result
+      .getByText(
+        /bağlantı ayaklarını, klipsleri ve vida yuvalarını olduğu gibi koruyoruz/,
+      )
+      .isVisible(),
+  );
+  assert.equal(
+    await result.getByText(/Güneş gören yüzeylerde UV koruması/).count(),
+    0,
   );
   assert.equal(
     await result.getByRole("heading", { name: "Sonuç", exact: true }).count(),
@@ -238,15 +245,27 @@ try {
   assert.ok(await result.locator(".method-quiz-note").isVisible());
   assert.deepEqual(
     await result
-      .locator(".method-quiz-context > section")
+      .locator("header, section")
       .evaluateAll((sections) =>
-        sections.map((section) => section.getAttribute("aria-labelledby")),
+        sections.map((section) =>
+          section.classList.contains("method-quiz-result-head")
+            ? "recommendation"
+            : section.getAttribute("aria-labelledby"),
+        ),
       ),
     [
+      "recommendation",
+      "method-quiz-reasons-title",
       "method-quiz-alternative-title",
-      "method-quiz-change-title",
-      "method-quiz-checks-title",
     ],
+  );
+  assert.equal(
+    await result
+      .getByText(
+        /Teknik kontroller|Kararımız hangi durumda değişebilir|Dikkat edilmesi gerekenler/,
+      )
+      .count(),
+    0,
   );
   assert.notEqual(await quiz.getAttribute("data-no-analytics"), null);
 
@@ -296,7 +315,7 @@ try {
   );
   assert.ok(
     await result
-      .getByText(/Üretim ve kullanım için mühendislik hesabı/)
+      .getByText(/Üretimden önce mühendislik hesabı ve gerekli testlerle/)
       .isVisible(),
   );
   assert.equal(
